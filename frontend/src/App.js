@@ -1515,40 +1515,71 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
               <Button size="sm" onClick={addHardware} data-testid={`add-hardware-${component.id}`}>
                 <Plus size={14} className="mr-1" /> Donanım Ekle
               </Button>
-              {component.hardware_list.map((hw, idx) => (
-                <Card key={idx} className="p-3" data-testid={`hardware-item-${idx}`}>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+
+              {/* Hardware Dialog */}
+              <Dialog open={hardwareFormOpen} onOpenChange={setHardwareFormOpen}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>{editingHardwareIndex !== null ? 'Donanım Düzenle' : 'Yeni Donanım Ekle'}</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
                     <div>
-                      <Label className="text-xs">Donanım</Label>
-                      <Select value={hw.hardware_id} onValueChange={(val) => {
+                      <Label>Donanım</Label>
+                      <Select value={hardwareFormData.hardware_id} onValueChange={(val) => {
                         const item = hardware.find(h => h.id === val);
-                        updateHardware(idx, { hardware_id: val, hardware_name: item?.name || '' });
+                        setHardwareFormData({...hardwareFormData, hardware_id: val, hardware_name: item?.name || ''});
                       }}>
-                        <SelectTrigger data-testid={`hardware-select-${idx}`}>
+                        <SelectTrigger data-testid="hardware-dialog-select">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {hardware.map(h => <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}
+                          {hardware.map(h => <SelectItem key={h.id} value={h.id}>{h.name} (${h.unit_price}/{h.unit_type})</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
                     <div>
-                      <Label className="text-xs">Adet/Birim</Label>
-                      <Input type="number" value={hw.quantity_per_unit} onChange={(e) => updateHardware(idx, { quantity_per_unit: parseInt(e.target.value) })} data-testid={`hardware-quantity-${idx}`} />
+                      <Label>Adet/Birim</Label>
+                      <Input 
+                        type="number" 
+                        value={hardwareFormData.quantity_per_unit} 
+                        onChange={(e) => setHardwareFormData({...hardwareFormData, quantity_per_unit: parseInt(e.target.value)})} 
+                        data-testid="hardware-quantity-input"
+                      />
                     </div>
                     <div>
-                      <Label className="text-xs">Çarpan</Label>
-                      <Select value={hw.multiplier_field} onValueChange={(val) => updateHardware(idx, { multiplier_field: val })}>
-                        <SelectTrigger data-testid={`hardware-multiplier-${idx}`}>
+                      <Label>Çarpan Alan</Label>
+                      <Select value={hardwareFormData.multiplier_field} onValueChange={(val) => setHardwareFormData({...hardwareFormData, multiplier_field: val})}>
+                        <SelectTrigger data-testid="hardware-multiplier-select">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="door">Kapak</SelectItem>
-                          <SelectItem value="shelf">Raf</SelectItem>
+                          <SelectItem value="door">Kapak (Door)</SelectItem>
+                          <SelectItem value="drawer">Çekmece (Drawer)</SelectItem>
+                          <SelectItem value="box">Box</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="flex items-end">
+                    <Button onClick={handleSaveHardware} className="w-full bg-amber-600 hover:bg-amber-700" data-testid="hardware-save-btn">
+                      {editingHardwareIndex !== null ? 'Güncelle' : 'Ekle'}
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Display Hardware List */}
+              {component.hardware_list?.map((hw, idx) => (
+                <Card key={idx} className="p-3" data-testid={`hardware-item-${idx}`}>
+                  <div className="flex justify-between items-center">
+                    <div className="space-y-1">
+                      <p className="font-medium text-sm">{hw.hardware_name}</p>
+                      <p className="text-xs text-neutral-600">
+                        {hw.quantity_per_unit}× / {hw.multiplier_field} = {hw.quantity_per_unit} adet
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={() => handleEditHardware(idx)} data-testid={`edit-hardware-${idx}`}>
+                        Düzenle
+                      </Button>
                       <Button size="sm" variant="destructive" onClick={() => deleteHardware(idx)} data-testid={`delete-hardware-item-${idx}`}>
                         <Trash2 size={12} />
                       </Button>
