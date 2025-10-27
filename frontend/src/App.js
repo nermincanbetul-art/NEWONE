@@ -1887,6 +1887,7 @@ const TemplateEditorForm = ({ template, materials, hardware, onUpdate, onSave })
         onUpdate={updateTemplate}
         onDelete={() => {}}
         hideDelete={true}
+        forceExpanded={true}
       />
 
       {/* Time inputs */}
