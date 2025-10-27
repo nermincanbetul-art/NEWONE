@@ -46,6 +46,14 @@ const Layout = ({ children }) => {
             <Package size={20} />
             <span>Malzemeler</span>
           </Link>
+          <Link to="/coverings" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <Layers size={20} />
+            <span>Coverings</span>
+          </Link>
+          <Link to="/finishes" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <Sparkles size={20} />
+            <span>Finishes</span>
+          </Link>
           <Link to="/donanim" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
             <Wrench size={20} />
             <span>Donanımlar</span>
