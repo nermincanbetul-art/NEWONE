@@ -2053,8 +2053,84 @@ const ProjectDetailPage = () => {
 
   if (!project) return <div>Yükleniyor...</div>;
 
-  const totals = calculateTotals();
-  const breakdown = calculateWorkItemBreakdown();
+  // Calculate material usage summary
+  const calculateMaterialUsage = () => {
+    const substrates = {}; // material_id: { name, unit, total }
+    const coveringsUsage = {}; // covering_id: { name, unit, sqft, feet }
+    const finishesUsage = {}; // finish_id: { name, unit, total }
+    const hardwareUsage = {}; // hardware_id: { name, unit, total }
+    
+    project?.work_items?.forEach(workItem => {
+      workItem.components?.forEach(component => {
+        component.parts?.forEach(part => {
+          // Substrates (Materials)
+          part.sub_parts?.forEach(subPart => {
+            const material = materials.find(m => m.id === subPart.material_id);
+            if (material) {
+              if (!substrates[material.id]) {
+                substrates[material.id] = { name: material.name, unit: material.unit_type, total: 0 };
+              }
+              substrates[material.id].total += subPart.sqft * workItem.quantity;
+            }
+            
+            // Coverings
+            if (subPart.covering_id) {
+              const covering = coverings.find(c => c.id === subPart.covering_id);
+              if (covering) {
+                if (!coveringsUsage[covering.id]) {
+                  coveringsUsage[covering.id] = { name: covering.name, unit: covering.unit_type, sqft: 0, feet: 0 };
+                }
+                coveringsUsage[covering.id].sqft += subPart.covering_sqft * workItem.quantity;
+                if (subPart.covering_edge_length_feet > 0) {
+                  coveringsUsage[covering.id].feet += subPart.covering_edge_length_feet * workItem.quantity;
+                }
+              }
+            }
+            
+            // Finishes
+            if (subPart.finish_id) {
+              const finish = finishes.find(f => f.id === subPart.finish_id);
+              if (finish) {
+                if (!finishesUsage[finish.id]) {
+                  finishesUsage[finish.id] = { name: finish.name, unit: finish.unit_type, total: 0 };
+                }
+                finishesUsage[finish.id].total += subPart.finish_sqft * workItem.quantity;
+              }
+            }
+          });
+          
+          // Paint (add to finishes)
+          if (part.has_paint && part.paint_material_id) {
+            const paintMat = materials.find(m => m.id === part.paint_material_id);
+            if (paintMat) {
+              if (!finishesUsage[paintMat.id]) {
+                finishesUsage[paintMat.id] = { name: paintMat.name + ' (Paint)', unit: paintMat.unit_type, total: 0 };
+              }
+              finishesUsage[paintMat.id].total += part.paint_sqft * workItem.quantity;
+            }
+          }
+        });
+        
+        // Hardware
+        component.hardware_list?.forEach(hw => {
+          const hardwareItem = hardware.find(h => h.id === hw.hardware_id);
+          if (hardwareItem) {
+            const multiplier = component.parts?.filter(p => p.part_category === hw.multiplier_field).length || 1;
+            const total = hw.quantity_per_unit * multiplier * workItem.quantity;
+            
+            if (!hardwareUsage[hardwareItem.id]) {
+              hardwareUsage[hardwareItem.id] = { name: hardwareItem.name, unit: hardwareItem.unit_type, total: 0 };
+            }
+            hardwareUsage[hardwareItem.id].total += total;
+          }
+        });
+      });
+    });
+    
+    return { substrates, coveringsUsage, finishesUsage, hardwareUsage };
+  };
+
+  const materialUsage = calculateMaterialUsage();
   
   // Calculate labor costs
   const productionLaborCost = (parseFloat(totals.totalProductionHours) * (project.production_hourly_rate || 0)).toFixed(2);
