@@ -195,11 +195,83 @@ class Project(BaseModel):
     work_items: List[WorkItem]
     production_hourly_rate: float = 0  # Üretim saatlik ücreti ($/saat)
     assembly_hourly_rate: float = 0  # Montaj saatlik ücreti ($/saat)
+    closing_date: Optional[str] = None  # İhale kapanış tarihi
+    bidders: Optional[str] = None  # Teklif veren firmalar
+    architect: Optional[str] = None  # Mimar
+    location: Optional[str] = None  # Konum
+    bid_percentages: Dict[str, float] = {
+        'escalation_overhead': 2.0,
+        'logistics_management': 13.0,
+        'warranty': 2.0,
+        'markup_profit': 20.0
+    }
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ProjectCreate(BaseModel):
     name: str
     description: str
+    closing_date: Optional[str] = None
+    bidders: Optional[str] = None
+    architect: Optional[str] = None
+    location: Optional[str] = None
+
+class CustomLabourItem(BaseModel):
+    name: str
+    time: float = 0
+    unit: str = 'Hrs'  # Hrs, Month, Days
+    rate: float = 0
+
+class BidReport(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    project_id: str
+    revision_number: int  # R1, R2, R3...
+    
+    # Calculated costs from project
+    material_cost: float
+    coverings_cost: float
+    finishes_cost: float
+    hardware_cost: float
+    shop_labour_time: float
+    shop_labour_cost: float
+    installation_labour_time: float
+    installation_labour_cost: float
+    
+    # Custom labour items
+    custom_labour_items: List[CustomLabourItem] = []
+    
+    # Percentages (editable)
+    escalation_overhead_percent: float = 2.0
+    logistics_management_percent: float = 13.0
+    warranty_percent: float = 2.0
+    markup_profit_percent: float = 20.0
+    
+    # Calculated totals
+    subtotal: float  # Material + Labour
+    escalation_overhead: float
+    logistics_management: float
+    warranty: float
+    project_cost: float  # After adding percentages
+    total: float  # After markup
+    profit: float
+    
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BidReportCreate(BaseModel):
+    project_id: str
+    material_cost: float
+    coverings_cost: float
+    finishes_cost: float
+    hardware_cost: float
+    shop_labour_time: float
+    shop_labour_cost: float
+    installation_labour_time: float
+    installation_labour_cost: float
+    custom_labour_items: List[CustomLabourItem] = []
+    escalation_overhead_percent: float = 2.0
+    logistics_management_percent: float = 13.0
+    warranty_percent: float = 2.0
+    markup_profit_percent: float = 20.0
 
 # Material endpoints
 @api_router.post("/materials", response_model=Material)
