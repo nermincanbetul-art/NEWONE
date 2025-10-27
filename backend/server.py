@@ -164,6 +164,14 @@ async def get_materials():
             mat['created_at'] = datetime.fromisoformat(mat['created_at'])
     return materials
 
+@api_router.put("/materials/{material_id}", response_model=Material)
+async def update_material(material_id: str, material: MaterialCreate):
+    mat_obj = Material(id=material_id, **material.model_dump())
+    doc = mat_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    result = await db.materials.replace_one({"id": material_id}, doc, upsert=True)
+    return mat_obj
+
 @api_router.delete("/materials/{material_id}")
 async def delete_material(material_id: str):
     result = await db.materials.delete_one({"id": material_id})
