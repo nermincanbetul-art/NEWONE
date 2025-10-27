@@ -114,6 +114,17 @@ class SubPart(BaseModel):
     material_id: str
     material_name: str
 
+class SelectedCovering(BaseModel):
+    covering_id: str
+    covering_name: str
+    sqft: float  # Always material sqft × 2
+    edge_length_feet: float = 0  # Only for PVC Edge type coverings
+
+class SelectedFinish(BaseModel):
+    finish_id: str
+    finish_name: str
+    sqft: float  # Always material sqft × 2
+
 class ComponentPart(BaseModel):
     part_category: str  # box, door, drawer, shelf, countertop
     dimensions: Dict[str, float]  # height, width, depth
@@ -121,11 +132,9 @@ class ComponentPart(BaseModel):
     paint_material_id: Optional[str] = None
     paint_material_name: Optional[str] = None
     paint_sqft: float = 0
-    has_pvc_edge: bool = False  # PVC edge enabled
     sub_parts: List[SubPart] = []
-    pvc_edge_length: float = 0  # in feet
-    pvc_material_id: Optional[str] = None
-    pvc_material_name: Optional[str] = None
+    coverings: List[SelectedCovering] = []  # Multiple coverings can be selected
+    finishes: List[SelectedFinish] = []  # Multiple finishes can be selected
 
 class ComponentHardware(BaseModel):
     hardware_id: str
