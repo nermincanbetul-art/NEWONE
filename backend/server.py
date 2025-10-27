@@ -113,6 +113,13 @@ class SubPart(BaseModel):
     sqft: float
     material_id: str
     material_name: str
+    covering_id: Optional[str] = None  # Optional covering
+    covering_name: Optional[str] = None
+    covering_sqft: float = 0  # sqft × 2 if covering selected
+    covering_edge_length_feet: float = 0  # Only for PVC Edge type
+    finish_id: Optional[str] = None  # Optional finish
+    finish_name: Optional[str] = None
+    finish_sqft: float = 0  # sqft × 2 if finish selected
 
 class SelectedCovering(BaseModel):
     covering_id: str
@@ -133,8 +140,6 @@ class ComponentPart(BaseModel):
     paint_material_name: Optional[str] = None
     paint_sqft: float = 0
     sub_parts: List[SubPart] = []
-    coverings: List[SelectedCovering] = []  # Multiple coverings can be selected
-    finishes: List[SelectedFinish] = []  # Multiple finishes can be selected
 
 class ComponentHardware(BaseModel):
     hardware_id: str
