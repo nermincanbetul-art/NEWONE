@@ -1464,28 +1464,15 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
                       </div>
                     )}
 
-                    {/* PVC Edge for Countertop */}
-                    {part.part_category === 'countertop' && part.pvc_edge_length > 0 && (
+                    {/* PVC Edge Display (not countertop) */}
+                    {part.part_category !== 'countertop' && part.has_pvc_edge && part.pvc_edge_length > 0 && (
                       <div className="bg-amber-50 p-3 rounded space-y-2">
                         <p className="text-xs font-semibold">PVC Edge: {part.pvc_edge_length.toFixed(2)} ft</p>
-                        <Select 
-                          value={part.pvc_material_id || ''} 
-                          onValueChange={(val) => {
-                            const mat = materials.find(m => m.id === val);
-                            const newParts = [...component.parts];
-                            newParts[partIdx] = {...newParts[partIdx], pvc_material_id: val, pvc_material_name: mat?.name || ''};
-                            onUpdate({ parts: newParts });
-                          }}
-                        >
-                          <SelectTrigger className="h-8">
-                            <SelectValue placeholder="PVC Edge malzemesi" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {materials.filter(m => m.type === 'PVC' || m.unit_type === 'feet').map(m => 
-                              <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>
-                            )}
-                          </SelectContent>
-                        </Select>
+                        {part.pvc_material_id && (
+                          <p className="text-xs text-neutral-600">
+                            Malzeme: {materials.find(m => m.id === part.pvc_material_id)?.name || 'Seçilmedi'}
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
