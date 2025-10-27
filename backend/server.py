@@ -185,6 +185,39 @@ async def delete_hardware(hardware_id: str):
         raise HTTPException(status_code=404, detail="Hardware not found")
     return {"message": "Hardware deleted"}
 
+# Component Template endpoints
+@api_router.post("/component-templates", response_model=ComponentTemplate)
+async def create_component_template(template: ComponentTemplateCreate):
+    template_obj = ComponentTemplate(**template.model_dump())
+    doc = template_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.component_templates.insert_one(doc)
+    return template_obj
+
+@api_router.get("/component-templates", response_model=List[ComponentTemplate])
+async def get_component_templates():
+    templates = await db.component_templates.find({}, {"_id": 0}).to_list(1000)
+    for template in templates:
+        if isinstance(template['created_at'], str):
+            template['created_at'] = datetime.fromisoformat(template['created_at'])
+    return templates
+
+@api_router.get("/component-templates/{template_id}", response_model=ComponentTemplate)
+async def get_component_template(template_id: str):
+    template = await db.component_templates.find_one({"id": template_id}, {"_id": 0})
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    if isinstance(template['created_at'], str):
+        template['created_at'] = datetime.fromisoformat(template['created_at'])
+    return template
+
+@api_router.delete("/component-templates/{template_id}")
+async def delete_component_template(template_id: str):
+    result = await db.component_templates.delete_one({"id": template_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return {"message": "Template deleted"}
+
 # Project endpoints
 @api_router.post("/projects", response_model=Project)
 async def create_project(project: ProjectCreate):
