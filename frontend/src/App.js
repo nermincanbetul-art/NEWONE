@@ -1572,9 +1572,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
     dimensions: { height: 0, width: 0, depth: 0 },
     has_paint: false,
     paint_material_id: null,
-    sub_parts: [],
-    coverings: [],  // Array of selected coverings
-    finishes: []    // Array of selected finishes
+    sub_parts: []
   });
 
   // Ensure parts and hardware_list are arrays
