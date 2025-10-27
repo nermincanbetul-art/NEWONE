@@ -1117,10 +1117,10 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   const handleCalculatePart = () => {
     const subParts = calculateSubParts(partFormData.part_category, partFormData.dimensions);
     
-    // Calculate PVC edge for countertop if not provided
-    let pvcEdge = partFormData.pvc_edge_length;
-    if (partFormData.part_category === 'countertop' && pvcEdge === 0) {
-      pvcEdge = ((2 * partFormData.dimensions.width) + (2 * partFormData.dimensions.depth)) / 12;
+    // Calculate PVC edge if enabled
+    let pvcEdge = 0;
+    if (partFormData.has_pvc_edge && partFormData.part_category !== 'countertop') {
+      pvcEdge = calculatePVCEdge(partFormData.part_category, partFormData.dimensions);
     }
     
     const newPart = {
@@ -1157,6 +1157,8 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
       dimensions: { height: 0, width: 0, depth: 0 },
       has_paint: false,
       paint_material_id: null,
+      has_pvc_edge: false,
+      pvc_material_id: null,
       sub_parts: [],
       pvc_edge_length: 0
     });
