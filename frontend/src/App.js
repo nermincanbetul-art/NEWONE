@@ -354,6 +354,7 @@ const MaterialsPage = () => {
 const HardwarePage = () => {
   const [hardware, setHardware] = useState([]);
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
     name: '', brand: '', unit_type: 'adet', unit_price: '', supplier: ''
   });
@@ -374,17 +375,40 @@ const HardwarePage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/hardware`, {
-        ...formData,
-        unit_price: parseFloat(formData.unit_price)
-      });
-      toast.success('Donanım eklendi');
+      if (editingId) {
+        // Update existing
+        await axios.put(`${API}/hardware/${editingId}`, {
+          ...formData,
+          unit_price: parseFloat(formData.unit_price)
+        });
+        toast.success('Donanım güncellendi');
+      } else {
+        // Create new
+        await axios.post(`${API}/hardware`, {
+          ...formData,
+          unit_price: parseFloat(formData.unit_price)
+        });
+        toast.success('Donanım eklendi');
+      }
       setOpen(false);
+      setEditingId(null);
       setFormData({ name: '', brand: '', unit_type: 'adet', unit_price: '', supplier: '' });
       loadHardware();
     } catch (error) {
-      toast.error('Donanım eklenemedi');
+      toast.error(editingId ? 'Donanım güncellenemedi' : 'Donanım eklenemedi');
     }
+  };
+
+  const handleEdit = (hw) => {
+    setEditingId(hw.id);
+    setFormData({
+      name: hw.name,
+      brand: hw.brand,
+      unit_type: hw.unit_type,
+      unit_price: hw.unit_price.toString(),
+      supplier: hw.supplier
+    });
+    setOpen(true);
   };
 
   const handleDelete = async (id) => {
