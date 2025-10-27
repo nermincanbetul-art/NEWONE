@@ -202,6 +202,11 @@ const MaterialsPage = () => {
     name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft', sheet_size: ''
   });
   const [colorInput, setColorInput] = useState('');
+  
+  // Filters
+  const [filterSupplier, setFilterSupplier] = useState('');
+  const [filterName, setFilterName] = useState('');
+  const [filterColor, setFilterColor] = useState('');
 
   useEffect(() => {
     loadMaterials();
@@ -215,6 +220,19 @@ const MaterialsPage = () => {
       toast.error('Malzemeler yüklenemedi');
     }
   };
+  
+  // Get unique values for filters
+  const uniqueSuppliers = [...new Set(materials.map(m => m.supplier))];
+  const uniqueNames = [...new Set(materials.map(m => m.name))];
+  const uniqueColors = [...new Set(materials.flatMap(m => m.colors || []))];
+  
+  // Filter materials
+  const filteredMaterials = materials.filter(material => {
+    if (filterSupplier && material.supplier !== filterSupplier) return false;
+    if (filterName && material.name !== filterName) return false;
+    if (filterColor && !(material.colors || []).includes(filterColor)) return false;
+    return true;
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
