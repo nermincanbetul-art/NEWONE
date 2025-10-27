@@ -1186,65 +1186,203 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
             </TabsList>
 
             <TabsContent value="parts" className="space-y-2">
-              <Button size="sm" onClick={addPart} data-testid={`add-part-${component.id}`}>
+              <Button size="sm" onClick={() => setPartFormOpen(true)} data-testid={`add-part-${component.id}`}>
                 <Plus size={14} className="mr-1" /> Parça Ekle
               </Button>
-              {component.parts.map((part, idx) => (
-                <Card key={idx} className="p-3" data-testid={`part-card-${idx}`}>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+
+              {/* Part Form Dialog */}
+              <Dialog open={partFormOpen} onOpenChange={setPartFormOpen}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Yeni Parça Ekle</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
                     <div>
-                      <Label className="text-xs">Parça Türü</Label>
-                      <Select value={part.part_type} onValueChange={(val) => updatePart(idx, { part_type: val })}>
-                        <SelectTrigger data-testid={`part-type-${idx}`}>
+                      <Label>Parça Kategorisi</Label>
+                      <Select value={partFormData.part_category} onValueChange={(val) => setPartFormData({...partFormData, part_category: val})}>
+                        <SelectTrigger data-testid="part-category-select">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="door">Kapak</SelectItem>
-                          <SelectItem value="back">Arka Panel</SelectItem>
-                          <SelectItem value="side">Yan Panel</SelectItem>
-                          <SelectItem value="shelf">Raf</SelectItem>
+                          <SelectItem value="box">Box (Yan, Arka, Alt)</SelectItem>
+                          <SelectItem value="door">Door (Kapak)</SelectItem>
+                          <SelectItem value="drawer">Drawer (Çekmece)</SelectItem>
+                          <SelectItem value="shelf">Shelf (Raf)</SelectItem>
+                          <SelectItem value="countertop">Countertop</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
-                    <div>
-                      <Label className="text-xs">Adet</Label>
-                      <Input type="number" value={part.quantity} onChange={(e) => updatePart(idx, { quantity: parseInt(e.target.value) })} data-testid={`part-quantity-${idx}`} />
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <Label className="text-xs">Yükseklik (in)</Label>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          value={partFormData.dimensions.height} 
+                          onChange={(e) => setPartFormData({...partFormData, dimensions: {...partFormData.dimensions, height: parseFloat(e.target.value) || 0}})}
+                          data-testid="part-height-input"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs">Genişlik (in)</Label>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          value={partFormData.dimensions.width} 
+                          onChange={(e) => setPartFormData({...partFormData, dimensions: {...partFormData.dimensions, width: parseFloat(e.target.value) || 0}})}
+                          data-testid="part-width-input"
+                        />
+                      </div>
+                      {(partFormData.part_category === 'box' || partFormData.part_category === 'drawer' || partFormData.part_category === 'shelf' || partFormData.part_category === 'countertop') && (
+                        <div>
+                          <Label className="text-xs">Derinlik (in)</Label>
+                          <Input 
+                            type="number" 
+                            step="0.1" 
+                            value={partFormData.dimensions.depth} 
+                            onChange={(e) => setPartFormData({...partFormData, dimensions: {...partFormData.dimensions, depth: parseFloat(e.target.value) || 0}})}
+                            data-testid="part-depth-input"
+                          />
+                        </div>
+                      )}
                     </div>
-                    <div>
-                      <Label className="text-xs">Genişlik (in)</Label>
-                      <Input type="number" step="0.1" value={part.width} onChange={(e) => updatePart(idx, { width: parseFloat(e.target.value) })} data-testid={`part-width-${idx}`} />
-                    </div>
-                    <div>
-                      <Label className="text-xs">Yükseklik (in)</Label>
-                      <Input type="number" step="0.1" value={part.height} onChange={(e) => updatePart(idx, { height: parseFloat(e.target.value) })} data-testid={`part-height-${idx}`} />
-                    </div>
-                    <div>
-                      <Label className="text-xs">Malzeme</Label>
-                      <Select value={part.material_id} onValueChange={(val) => {
-                        const mat = materials.find(m => m.id === val);
-                        updatePart(idx, { material_id: val, material_name: mat?.name || '' });
-                      }}>
-                        <SelectTrigger data-testid={`part-material-${idx}`}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {materials.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label className="text-xs">PVC Kenar (ft)</Label>
-                      <Input type="number" step="0.1" value={part.pvc_edge_length} onChange={(e) => updatePart(idx, { pvc_edge_length: parseFloat(e.target.value) })} data-testid={`part-pvc-${idx}`} />
-                    </div>
-                    <div>
-                      <Label className="text-xs">Sqft</Label>
-                      <Input value={((part.width * part.height / 144) * part.quantity).toFixed(2)} disabled />
-                    </div>
-                    <div className="flex items-end">
-                      <Button size="sm" variant="destructive" onClick={() => deletePart(idx)} data-testid={`delete-part-${idx}`}>
+
+                    {partFormData.part_category === 'countertop' && (
+                      <div>
+                        <Label className="text-xs">PVC Edge Uzunluğu (ft)</Label>
+                        <Input 
+                          type="number" 
+                          step="0.1" 
+                          value={partFormData.pvc_edge_length} 
+                          onChange={(e) => setPartFormData({...partFormData, pvc_edge_length: parseFloat(e.target.value) || 0})}
+                          placeholder="Otomatik: (2W + 2D) / 12"
+                        />
+                      </div>
+                    )}
+
+                    <Button onClick={handleCalculatePart} className="w-full bg-amber-600 hover:bg-amber-700" data-testid="calculate-part-btn">
+                      <Calculator size={16} className="mr-2" /> Hesapla ve Ekle
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Display Parts */}
+              {component.parts?.map((part, partIdx) => (
+                <Card key={partIdx} className="p-4" data-testid={`part-card-${partIdx}`}>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <div className="space-y-1">
+                        <p className="font-semibold text-sm">
+                          {part.part_category === 'box' && '📦 Box'}
+                          {part.part_category === 'door' && '🚪 Door'}
+                          {part.part_category === 'drawer' && '🗄️ Drawer'}
+                          {part.part_category === 'shelf' && '📚 Shelf'}
+                          {part.part_category === 'countertop' && '🪵 Countertop'}
+                        </p>
+                        <p className="text-xs text-neutral-600">
+                          H:{part.dimensions.height}" × W:{part.dimensions.width}" 
+                          {part.dimensions.depth > 0 && ` × D:${part.dimensions.depth}"`}
+                        </p>
+                      </div>
+                      <Button size="sm" variant="destructive" onClick={() => deletePart(partIdx)} data-testid={`delete-part-${partIdx}`}>
                         <Trash2 size={12} />
                       </Button>
                     </div>
+
+                    {/* Sub Parts with Material Selection */}
+                    <div className="space-y-2 bg-neutral-50 p-3 rounded">
+                      <p className="text-xs font-semibold text-neutral-700">Alt Parçalar:</p>
+                      {part.sub_parts?.map((subPart, subIdx) => (
+                        <div key={subIdx} className="grid grid-cols-3 gap-2 items-center" data-testid={`sub-part-${subIdx}`}>
+                          <div className="text-xs">
+                            <p className="font-medium">{subPart.name}</p>
+                            <p className="text-neutral-500">×{subPart.quantity} = {subPart.sqft.toFixed(2)} sqft</p>
+                          </div>
+                          <div className="col-span-2">
+                            <Select 
+                              value={subPart.material_id} 
+                              onValueChange={(val) => {
+                                const mat = materials.find(m => m.id === val);
+                                updateSubPartMaterial(partIdx, subIdx, val, mat?.name || '');
+                              }}
+                            >
+                              <SelectTrigger className="h-8" data-testid={`sub-part-material-${subIdx}`}>
+                                <SelectValue placeholder="Malzeme seçin" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {materials.map(m => <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>)}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Paint Option for Door */}
+                    {part.part_category === 'door' && (
+                      <div className="bg-blue-50 p-3 rounded space-y-2">
+                        <div className="flex items-center gap-2">
+                          <input 
+                            type="checkbox" 
+                            id={`paint-${partIdx}`}
+                            checked={part.has_paint}
+                            onChange={(e) => updatePartPaint(partIdx, 'has_paint', e.target.checked)}
+                            className="w-4 h-4"
+                            data-testid={`paint-checkbox-${partIdx}`}
+                          />
+                          <Label htmlFor={`paint-${partIdx}`} className="text-sm">Boya Ekle (İç + Dış = ×2)</Label>
+                        </div>
+                        {part.has_paint && (
+                          <div className="space-y-2">
+                            <p className="text-xs text-neutral-600">Boya Alanı: {part.paint_sqft?.toFixed(2)} sqft</p>
+                            <Select 
+                              value={part.paint_material_id || ''} 
+                              onValueChange={(val) => {
+                                const mat = materials.find(m => m.id === val);
+                                updatePartPaint(partIdx, 'paint_material_id', val);
+                                updatePartPaint(partIdx, 'paint_material_name', mat?.name || '');
+                              }}
+                            >
+                              <SelectTrigger className="h-8" data-testid={`paint-material-${partIdx}`}>
+                                <SelectValue placeholder="Boya malzemesi seçin" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {materials.filter(m => m.type === 'Boya' || m.name.toLowerCase().includes('boya')).map(m => 
+                                  <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>
+                                )}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* PVC Edge for Countertop */}
+                    {part.part_category === 'countertop' && part.pvc_edge_length > 0 && (
+                      <div className="bg-amber-50 p-3 rounded space-y-2">
+                        <p className="text-xs font-semibold">PVC Edge: {part.pvc_edge_length.toFixed(2)} ft</p>
+                        <Select 
+                          value={part.pvc_material_id || ''} 
+                          onValueChange={(val) => {
+                            const mat = materials.find(m => m.id === val);
+                            const newParts = [...component.parts];
+                            newParts[partIdx] = {...newParts[partIdx], pvc_material_id: val, pvc_material_name: mat?.name || ''};
+                            onUpdate({ parts: newParts });
+                          }}
+                        >
+                          <SelectTrigger className="h-8">
+                            <SelectValue placeholder="PVC Edge malzemesi" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {materials.filter(m => m.type === 'PVC' || m.unit_type === 'feet').map(m => 
+                              <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>
+                            )}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                 </Card>
               ))}
