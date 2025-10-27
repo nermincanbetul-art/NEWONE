@@ -286,20 +286,29 @@ const MaterialsPage = () => {
                 <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required data-testid="material-name-input" />
               </div>
               <div>
-                <Label>Tür</Label>
-                <Select value={formData.type} onValueChange={(val) => setFormData({...formData, type: val})}>
-                  <SelectTrigger data-testid="material-type-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="MDF">MDF</SelectItem>
-                    <SelectItem value="Melamin">Melamin</SelectItem>
-                    <SelectItem value="Plywood">Plywood</SelectItem>
-                    <SelectItem value="PVC">PVC</SelectItem>
-                    <SelectItem value="Boya">Boya</SelectItem>
-                    <SelectItem value="Laminat">Laminat</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label>Renkler</Label>
+                <div className="flex gap-2">
+                  <Input 
+                    value={colorInput} 
+                    onChange={(e) => setColorInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addColor())}
+                    placeholder="Renk adı girin (örn: Beyaz)" 
+                    data-testid="material-color-input"
+                  />
+                  <Button type="button" onClick={addColor} size="sm" data-testid="add-color-btn">
+                    <Plus size={14} />
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {formData.colors.map((color, idx) => (
+                    <div key={idx} className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm flex items-center gap-2" data-testid={`color-tag-${idx}`}>
+                      <span>{color}</span>
+                      <button type="button" onClick={() => removeColor(idx)} className="hover:text-red-600" data-testid={`remove-color-${idx}`}>
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
               <div>
                 <Label>Marka</Label>
