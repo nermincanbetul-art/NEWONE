@@ -1531,7 +1531,7 @@ const ProjectDetailPage = () => {
 };
 
 // Component Editor
-const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate, onDelete, onSaveAsTemplate, hideDelete, forceExpanded }) => {
+const ComponentEditor = ({ component, workItemId, materials, hardware, coverings, finishes, onUpdate, onDelete, onSaveAsTemplate, hideDelete, forceExpanded }) => {
   const [expanded, setExpanded] = useState(forceExpanded || false);
   const [partFormOpen, setPartFormOpen] = useState(false);
   const [editingPartIndex, setEditingPartIndex] = useState(null);
@@ -1548,10 +1548,9 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
     dimensions: { height: 0, width: 0, depth: 0 },
     has_paint: false,
     paint_material_id: null,
-    has_pvc_edge: false,
-    pvc_material_id: null,
     sub_parts: [],
-    pvc_edge_length: 0
+    coverings: [],  // Array of selected coverings
+    finishes: []    // Array of selected finishes
   });
 
   // Ensure parts and hardware_list are arrays
