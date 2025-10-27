@@ -1220,19 +1220,19 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
     
     if (editingPartIndex !== null) {
       // Update existing part
-      const newParts = [...component.parts];
+      const newParts = [...parts];
       // Keep existing material selections from sub_parts
       newPart.sub_parts = newPart.sub_parts.map((sp, idx) => ({
         ...sp,
-        material_id: component.parts[editingPartIndex].sub_parts[idx]?.material_id || sp.material_id,
-        material_name: component.parts[editingPartIndex].sub_parts[idx]?.material_name || sp.material_name
+        material_id: parts[editingPartIndex].sub_parts[idx]?.material_id || sp.material_id,
+        material_name: parts[editingPartIndex].sub_parts[idx]?.material_name || sp.material_name
       }));
       newParts[editingPartIndex] = newPart;
       onUpdate({ parts: newParts });
       toast.success('Parça güncellendi');
     } else {
       // Add new part
-      onUpdate({ parts: [...(component.parts || []), newPart] });
+      onUpdate({ parts: [...parts, newPart] });
       toast.success('Parça eklendi');
     }
     
@@ -1251,7 +1251,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   };
 
   const handleEditPart = (partIdx) => {
-    const part = component.parts[partIdx];
+    const part = parts[partIdx];
     setPartFormData({
       part_category: part.part_category,
       dimensions: part.dimensions,
@@ -1267,7 +1267,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   };
 
   const updateSubPartMaterial = (partIdx, subPartIdx, materialId, materialName) => {
-    const newParts = [...component.parts];
+    const newParts = [...parts];
     newParts[partIdx].sub_parts[subPartIdx] = {
       ...newParts[partIdx].sub_parts[subPartIdx],
       material_id: materialId,
@@ -1277,7 +1277,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   };
 
   const updatePartPaint = (partIdx, field, value) => {
-    const newParts = [...component.parts];
+    const newParts = [...parts];
     newParts[partIdx] = { ...newParts[partIdx], [field]: value };
     if (field === 'has_paint') {
       newParts[partIdx].paint_sqft = value 
@@ -1288,7 +1288,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   };
 
   const deletePart = (index) => {
-    onUpdate({ parts: component.parts.filter((_, i) => i !== index) });
+    onUpdate({ parts: parts.filter((_, i) => i !== index) });
   };
 
   const addHardware = () => {
