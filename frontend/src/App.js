@@ -1642,12 +1642,110 @@ const ComponentTemplatesPage = () => {
         ))}
       </div>
 
-      {/* Template Editor Dialog */}
+      {/* Template Editor Dialog - Uses same modular part system */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingTemplate?.id ? 'Şablon Düzenle' : 'Yeni Şablon Oluştur'}</DialogTitle>
           </DialogHeader>
+          {editingTemplate && (
+            <TemplateEditorForm 
+              template={editingTemplate}
+              materials={materials}
+              hardware={hardware}
+              onUpdate={setEditingTemplate}
+              onSave={handleSaveTemplate}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Template Editor Form Component (reuses modular part system)
+const TemplateEditorForm = ({ template, materials, hardware, onUpdate, onSave }) => {
+  // This is essentially a simplified ComponentEditor for templates
+  const updateTemplate = (updates) => {
+    onUpdate({ ...template, ...updates });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label>Şablon Adı</Label>
+          <Input 
+            value={template.name} 
+            onChange={(e) => updateTemplate({ name: e.target.value })} 
+            data-testid="template-name-input"
+          />
+        </div>
+        <div>
+          <Label>Kategori</Label>
+          <Select value={template.category} onValueChange={(val) => updateTemplate({ category: val })}>
+            <SelectTrigger data-testid="template-category-select">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Cabinet">Cabinet</SelectItem>
+              <SelectItem value="Door">Door</SelectItem>
+              <SelectItem value="Drawer">Drawer</SelectItem>
+              <SelectItem value="Other">Other</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      
+      <div>
+        <Label>Açıklama</Label>
+        <Textarea 
+          value={template.description} 
+          onChange={(e) => updateTemplate({ description: e.target.value })}
+          data-testid="template-description-input"
+        />
+      </div>
+
+      {/* Reuse ComponentEditor's part system */}
+      <ComponentEditor
+        component={template}
+        materials={materials}
+        hardware={hardware}
+        onUpdate={updateTemplate}
+        onDelete={() => {}}
+        hideDelete={true}
+      />
+
+      {/* Time inputs */}
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label>Üretim Süresi (saat)</Label>
+          <Input
+            type="number"
+            step="0.1"
+            value={template.production_hours}
+            onChange={(e) => updateTemplate({ production_hours: parseFloat(e.target.value) || 0 })}
+            data-testid="template-production-hours"
+          />
+        </div>
+        <div>
+          <Label>Montaj Süresi (saat)</Label>
+          <Input
+            type="number"
+            step="0.1"
+            value={template.assembly_hours}
+            onChange={(e) => updateTemplate({ assembly_hours: parseFloat(e.target.value) || 0 })}
+            data-testid="template-assembly-hours"
+          />
+        </div>
+      </div>
+
+      <Button onClick={onSave} className="w-full bg-purple-600 hover:bg-purple-700" data-testid="template-save-btn">
+        Kaydet
+      </Button>
+    </div>
+  );
+};
           {editingTemplate && (
             <div className="space-y-4">
               <div>
