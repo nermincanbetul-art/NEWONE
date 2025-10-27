@@ -980,7 +980,7 @@ const ProjectDetailPage = () => {
 };
 
 // Component Editor
-const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate, onDelete, onSaveAsTemplate }) => {
+const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate, onDelete, onSaveAsTemplate, hideDelete }) => {
   const [expanded, setExpanded] = useState(false);
   const [partFormOpen, setPartFormOpen] = useState(false);
   const [editingPartIndex, setEditingPartIndex] = useState(null);
