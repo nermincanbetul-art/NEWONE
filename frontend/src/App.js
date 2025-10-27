@@ -38,6 +38,10 @@ const Layout = ({ children }) => {
             <FolderOpen size={20} />
             <span>Projeler</span>
           </Link>
+          <Link to="/bilesenler" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <Boxes size={20} />
+            <span>Bileşenler</span>
+          </Link>
           <Link to="/malzemeler" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
             <Package size={20} />
             <span>Malzemeler</span>
