@@ -81,6 +81,7 @@ class ComponentPart(BaseModel):
     paint_material_id: Optional[str] = None
     paint_material_name: Optional[str] = None
     paint_sqft: float = 0
+    has_pvc_edge: bool = False  # PVC edge enabled
     sub_parts: List[SubPart] = []
     pvc_edge_length: float = 0  # in feet
     pvc_material_id: Optional[str] = None
