@@ -1768,6 +1768,47 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
     onUpdate({ parts: newParts });
   };
 
+  const updateSubPartCovering = (partIdx, subPartIdx, coveringId, coveringName) => {
+    const newParts = [...parts];
+    const subPart = newParts[partIdx].sub_parts[subPartIdx];
+    
+    if (coveringId) {
+      const covering = coverings.find(c => c.id === coveringId);
+      subPart.covering_id = coveringId;
+      subPart.covering_name = coveringName;
+      subPart.covering_sqft = subPart.sqft * 2;  // Always × 2
+      
+      // If covering name contains PVC or Edge, calculate edge length
+      if (coveringName && (coveringName.toLowerCase().includes('pvc') || coveringName.toLowerCase().includes('edge'))) {
+        subPart.covering_edge_length_feet = calculatePVCEdge(newParts[partIdx].part_category, newParts[partIdx].dimensions) / newParts[partIdx].sub_parts.length;
+      }
+    } else {
+      subPart.covering_id = null;
+      subPart.covering_name = null;
+      subPart.covering_sqft = 0;
+      subPart.covering_edge_length_feet = 0;
+    }
+    
+    onUpdate({ parts: newParts });
+  };
+
+  const updateSubPartFinish = (partIdx, subPartIdx, finishId, finishName) => {
+    const newParts = [...parts];
+    const subPart = newParts[partIdx].sub_parts[subPartIdx];
+    
+    if (finishId) {
+      subPart.finish_id = finishId;
+      subPart.finish_name = finishName;
+      subPart.finish_sqft = subPart.sqft * 2;  // Always × 2
+    } else {
+      subPart.finish_id = null;
+      subPart.finish_name = null;
+      subPart.finish_sqft = 0;
+    }
+    
+    onUpdate({ parts: newParts });
+  };
+
   const updatePartPaint = (partIdx, field, value) => {
     const newParts = [...parts];
     newParts[partIdx] = { ...newParts[partIdx], [field]: value };
