@@ -1478,7 +1478,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
               </Dialog>
 
               {/* Display Parts */}
-              {component.parts?.map((part, partIdx) => (
+              {parts.map((part, partIdx) => (
                 <Card key={partIdx} className="p-4" data-testid={`part-card-${partIdx}`}>
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
