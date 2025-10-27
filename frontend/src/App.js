@@ -762,6 +762,11 @@ const FinishesPage = () => {
     name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
   });
   const [colorInput, setColorInput] = useState('');
+  
+  // Filters
+  const [filterSupplier, setFilterSupplier] = useState('');
+  const [filterName, setFilterName] = useState('');
+  const [filterColor, setFilterColor] = useState('');
 
   useEffect(() => {
     loadFinishes();
@@ -775,6 +780,19 @@ const FinishesPage = () => {
       toast.error('Finishes yüklenemedi');
     }
   };
+  
+  // Get unique values for filters
+  const uniqueSuppliers = [...new Set(finishes.map(f => f.supplier))];
+  const uniqueNames = [...new Set(finishes.map(f => f.name))];
+  const uniqueColors = [...new Set(finishes.flatMap(f => f.colors || []))];
+  
+  // Filter finishes
+  const filteredFinishes = finishes.filter(finish => {
+    if (filterSupplier && filterSupplier !== 'all' && finish.supplier !== filterSupplier) return false;
+    if (filterName && filterName !== 'all' && finish.name !== filterName) return false;
+    if (filterColor && filterColor !== 'all' && !(finish.colors || []).includes(filterColor)) return false;
+    return true;
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
