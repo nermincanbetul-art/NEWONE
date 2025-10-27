@@ -408,7 +408,7 @@ const MaterialsPage = () => {
                   <SelectValue placeholder="Tüm tedarikçiler" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tüm tedarikçiler</SelectItem>
+                  <SelectItem value="all">Tüm tedarikçiler</SelectItem>
                   {uniqueSuppliers.map(supplier => (
                     <SelectItem key={supplier} value={supplier}>{supplier}</SelectItem>
                   ))}
@@ -422,7 +422,7 @@ const MaterialsPage = () => {
                   <SelectValue placeholder="Tüm malzemeler" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tüm malzemeler</SelectItem>
+                  <SelectItem value="all">Tüm malzemeler</SelectItem>
                   {uniqueNames.map(name => (
                     <SelectItem key={name} value={name}>{name}</SelectItem>
                   ))}
@@ -436,7 +436,7 @@ const MaterialsPage = () => {
                   <SelectValue placeholder="Tüm renkler" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tüm renkler</SelectItem>
+                  <SelectItem value="all">Tüm renkler</SelectItem>
                   {uniqueColors.map(color => (
                     <SelectItem key={color} value={color}>{color}</SelectItem>
                   ))}
