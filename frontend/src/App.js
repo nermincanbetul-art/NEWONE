@@ -984,6 +984,14 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   const [expanded, setExpanded] = useState(false);
   const [partFormOpen, setPartFormOpen] = useState(false);
   const [editingPartIndex, setEditingPartIndex] = useState(null);
+  const [hardwareFormOpen, setHardwareFormOpen] = useState(false);
+  const [editingHardwareIndex, setEditingHardwareIndex] = useState(null);
+  const [hardwareFormData, setHardwareFormData] = useState({
+    hardware_id: '',
+    hardware_name: '',
+    quantity_per_unit: 1,
+    multiplier_field: 'door'
+  });
   const [partFormData, setPartFormData] = useState({
     part_category: 'box',
     dimensions: { height: 0, width: 0, depth: 0 },
