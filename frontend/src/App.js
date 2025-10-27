@@ -1868,7 +1868,7 @@ const ComponentTemplatesPage = () => {
           <h1 className="text-3xl font-bold text-neutral-800">Bileşen Kütüphanesi</h1>
           <p className="text-neutral-600 mt-1">Yeniden kullanılabilir bileşen şablonlarını yönetin</p>
         </div>
-        <Button className="bg-purple-600 hover:bg-purple-700" onClick={createNewTemplate} data-testid="create-template-btn">
+        <Button className="bg-purple-600 hover:bg-purple-700" onClick={() => setQuickCreateOpen(true)} data-testid="create-template-btn">
           <Plus size={16} className="mr-2" />
           Yeni Şablon
         </Button>
@@ -1889,10 +1889,7 @@ const ComponentTemplatesPage = () => {
                 <p><span className="font-semibold">Montaj:</span> {template.assembly_hours}h</p>
               </div>
               <div className="flex gap-2 mt-4">
-                <Button size="sm" onClick={() => {
-                  setEditingTemplate(template);
-                  setOpen(true);
-                }} data-testid={`edit-template-${template.id}`}>
+                <Button size="sm" onClick={() => handleEdit(template)} data-testid={`edit-template-${template.id}`}>
                   Düzenle
                 </Button>
                 <Button variant="destructive" size="sm" onClick={() => handleDelete(template.id)} data-testid={`delete-template-${template.id}`}>
@@ -1904,11 +1901,58 @@ const ComponentTemplatesPage = () => {
         ))}
       </div>
 
-      {/* Template Editor Dialog - Uses same modular part system */}
-      <Dialog open={open} onOpenChange={setOpen}>
+      {/* Quick Create Dialog - Simple form */}
+      <Dialog open={quickCreateOpen} onOpenChange={setQuickCreateOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Yeni Şablon Oluştur</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleQuickCreate} className="space-y-4">
+            <div>
+              <Label>Şablon Adı</Label>
+              <Input 
+                value={quickFormData.name} 
+                onChange={(e) => setQuickFormData({...quickFormData, name: e.target.value})} 
+                placeholder="örn: Lower Cabinet Box with Double Doors"
+                required 
+                data-testid="quick-template-name"
+              />
+            </div>
+            <div>
+              <Label>Açıklama (Opsiyonel)</Label>
+              <Textarea 
+                value={quickFormData.description} 
+                onChange={(e) => setQuickFormData({...quickFormData, description: e.target.value})}
+                placeholder="Kısa açıklama..."
+                data-testid="quick-template-description"
+              />
+            </div>
+            <div>
+              <Label>Kategori</Label>
+              <Select value={quickFormData.category} onValueChange={(val) => setQuickFormData({...quickFormData, category: val})}>
+                <SelectTrigger data-testid="quick-template-category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Cabinet">Cabinet</SelectItem>
+                  <SelectItem value="Door">Door</SelectItem>
+                  <SelectItem value="Drawer">Drawer</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700" data-testid="quick-create-submit">
+              Oluştur (Sonra Düzenle)
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Template Dialog - Full editor */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingTemplate?.id ? 'Şablon Düzenle' : 'Yeni Şablon Oluştur'}</DialogTitle>
+            <DialogTitle>Şablon Düzenle: {editingTemplate?.name}</DialogTitle>
           </DialogHeader>
           {editingTemplate && (
             <TemplateEditorForm 
@@ -1916,7 +1960,7 @@ const ComponentTemplatesPage = () => {
               materials={materials}
               hardware={hardware}
               onUpdate={setEditingTemplate}
-              onSave={handleSaveTemplate}
+              onSave={handleSaveEdit}
             />
           )}
         </DialogContent>
