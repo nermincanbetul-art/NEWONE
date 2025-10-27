@@ -388,8 +388,9 @@ const HardwarePage = () => {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
-    name: '', brand: '', unit_type: 'adet', unit_price: '', supplier: ''
+    name: '', colors: [], brand: '', unit_type: 'adet', unit_price: '', supplier: ''
   });
+  const [colorInput, setColorInput] = useState('');
 
   useEffect(() => {
     loadHardware();
