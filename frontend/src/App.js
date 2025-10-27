@@ -1637,7 +1637,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
                                 <SelectValue placeholder="Boya malzemesi seçin" />
                               </SelectTrigger>
                               <SelectContent>
-                                {materials.filter(m => m.type === 'Boya' || m.name.toLowerCase().includes('boya')).map(m => 
+                                {materials.filter(m => m.name.toLowerCase().includes('boya') || m.name.toLowerCase().includes('paint')).map(m => 
                                   <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>
                                 )}
                               </SelectContent>
