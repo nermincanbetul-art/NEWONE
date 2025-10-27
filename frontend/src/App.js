@@ -1140,6 +1140,414 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   );
 };
 
+// Component Templates Library Page
+const ComponentTemplatesPage = () => {
+  const [templates, setTemplates] = useState([]);
+  const [materials, setMaterials] = useState([]);
+  const [hardware, setHardware] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState(null);
+
+  useEffect(() => {
+    loadTemplates();
+    loadMaterials();
+    loadHardware();
+  }, []);
+
+  const loadTemplates = async () => {
+    try {
+      const response = await axios.get(`${API}/component-templates`);
+      setTemplates(response.data);
+    } catch (error) {
+      toast.error('Şablonlar yüklenemedi');
+    }
+  };
+
+  const loadMaterials = async () => {
+    try {
+      const response = await axios.get(`${API}/materials`);
+      setMaterials(response.data);
+    } catch (error) {
+      console.error('Materials load error');
+    }
+  };
+
+  const loadHardware = async () => {
+    try {
+      const response = await axios.get(`${API}/hardware`);
+      setHardware(response.data);
+    } catch (error) {
+      console.error('Hardware load error');
+    }
+  };
+
+  const createNewTemplate = () => {
+    setEditingTemplate({
+      name: '',
+      description: '',
+      category: 'Cabinet',
+      parts: [],
+      hardware_list: [],
+      production_hours: 0,
+      assembly_hours: 0
+    });
+    setOpen(true);
+  };
+
+  const handleSaveTemplate = async () => {
+    try {
+      if (editingTemplate.id) {
+        // Update existing
+        await axios.put(`${API}/component-templates/${editingTemplate.id}`, editingTemplate);
+        toast.success('Şablon güncellendi');
+      } else {
+        // Create new
+        await axios.post(`${API}/component-templates`, editingTemplate);
+        toast.success('Şablon oluşturuldu');
+      }
+      setOpen(false);
+      setEditingTemplate(null);
+      loadTemplates();
+    } catch (error) {
+      toast.error('Şablon kaydedilemedi');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}/component-templates/${id}`);
+      toast.success('Şablon silindi');
+      loadTemplates();
+    } catch (error) {
+      toast.error('Şablon silinemedi');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">Bileşen Kütüphanesi</h1>
+          <p className="text-neutral-600 mt-1">Yeniden kullanılabilir bileşen şablonlarını yönetin</p>
+        </div>
+        <Button className="bg-purple-600 hover:bg-purple-700" onClick={createNewTemplate} data-testid="create-template-btn">
+          <Plus size={16} className="mr-2" />
+          Yeni Şablon
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {templates.map((template) => (
+          <Card key={template.id} className="hover:shadow-lg transition" data-testid={`template-card-${template.id}`}>
+            <CardHeader>
+              <CardTitle className="text-lg">{template.name}</CardTitle>
+              <CardDescription>{template.description || template.category}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2 text-sm">
+                <p><span className="font-semibold">Parça sayısı:</span> {template.parts?.length || 0}</p>
+                <p><span className="font-semibold">Donanım:</span> {template.hardware_list?.length || 0}</p>
+                <p><span className="font-semibold">Üretim:</span> {template.production_hours}h</p>
+                <p><span className="font-semibold">Montaj:</span> {template.assembly_hours}h</p>
+              </div>
+              <div className="flex gap-2 mt-4">
+                <Button size="sm" onClick={() => {
+                  setEditingTemplate(template);
+                  setOpen(true);
+                }} data-testid={`edit-template-${template.id}`}>
+                  Düzenle
+                </Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(template.id)} data-testid={`delete-template-${template.id}`}>
+                  <Trash2 size={14} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Template Editor Dialog */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingTemplate?.id ? 'Şablon Düzenle' : 'Yeni Şablon Oluştur'}</DialogTitle>
+          </DialogHeader>
+          {editingTemplate && (
+            <div className="space-y-4">
+              <div>
+                <Label>Şablon Adı</Label>
+                <Input 
+                  value={editingTemplate.name} 
+                  onChange={(e) => setEditingTemplate({...editingTemplate, name: e.target.value})} 
+                  data-testid="template-name-input"
+                />
+              </div>
+              <div>
+                <Label>Açıklama</Label>
+                <Textarea 
+                  value={editingTemplate.description} 
+                  onChange={(e) => setEditingTemplate({...editingTemplate, description: e.target.value})}
+                  data-testid="template-description-input"
+                />
+              </div>
+              <div>
+                <Label>Kategori</Label>
+                <Select value={editingTemplate.category} onValueChange={(val) => setEditingTemplate({...editingTemplate, category: val})}>
+                  <SelectTrigger data-testid="template-category-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Cabinet">Cabinet</SelectItem>
+                    <SelectItem value="Door">Door</SelectItem>
+                    <SelectItem value="Drawer">Drawer</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Parts Section */}
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <Label>Parçalar</Label>
+                  <Button size="sm" onClick={() => {
+                    const newPart = {
+                      part_type: 'door',
+                      quantity: 1,
+                      width: 0,
+                      height: 0,
+                      material_id: materials[0]?.id || '',
+                      material_name: materials[0]?.name || '',
+                      second_material_id: null,
+                      second_material_name: null,
+                      pvc_edge_length: 0,
+                      pvc_material_id: null
+                    };
+                    setEditingTemplate({...editingTemplate, parts: [...(editingTemplate.parts || []), newPart]});
+                  }} data-testid="template-add-part">
+                    <Plus size={14} className="mr-1" /> Parça Ekle
+                  </Button>
+                </div>
+                {editingTemplate.parts?.map((part, idx) => (
+                  <Card key={idx} className="p-3 mb-2">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                      <div>
+                        <Label className="text-xs">Tür</Label>
+                        <Select value={part.part_type} onValueChange={(val) => {
+                          const newParts = [...editingTemplate.parts];
+                          newParts[idx] = {...newParts[idx], part_type: val};
+                          setEditingTemplate({...editingTemplate, parts: newParts});
+                        }}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="door">Kapak</SelectItem>
+                            <SelectItem value="back">Arka Panel</SelectItem>
+                            <SelectItem value="side">Yan Panel</SelectItem>
+                            <SelectItem value="shelf">Raf</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className="text-xs">Adet</Label>
+                        <Input type="number" value={part.quantity} onChange={(e) => {
+                          const newParts = [...editingTemplate.parts];
+                          newParts[idx] = {...newParts[idx], quantity: parseInt(e.target.value)};
+                          setEditingTemplate({...editingTemplate, parts: newParts});
+                        }} />
+                      </div>
+                      <div>
+                        <Label className="text-xs">Genişlik (in)</Label>
+                        <Input type="number" step="0.1" value={part.width} onChange={(e) => {
+                          const newParts = [...editingTemplate.parts];
+                          newParts[idx] = {...newParts[idx], width: parseFloat(e.target.value)};
+                          setEditingTemplate({...editingTemplate, parts: newParts});
+                        }} />
+                      </div>
+                      <div>
+                        <Label className="text-xs">Yükseklik (in)</Label>
+                        <Input type="number" step="0.1" value={part.height} onChange={(e) => {
+                          const newParts = [...editingTemplate.parts];
+                          newParts[idx] = {...newParts[idx], height: parseFloat(e.target.value)};
+                          setEditingTemplate({...editingTemplate, parts: newParts});
+                        }} />
+                      </div>
+                      <div className="col-span-2">
+                        <Label className="text-xs">Malzeme</Label>
+                        <Select value={part.material_id} onValueChange={(val) => {
+                          const mat = materials.find(m => m.id === val);
+                          const newParts = [...editingTemplate.parts];
+                          newParts[idx] = {...newParts[idx], material_id: val, material_name: mat?.name || ''};
+                          setEditingTemplate({...editingTemplate, parts: newParts});
+                        }}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {materials.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="flex items-end">
+                        <Button size="sm" variant="destructive" onClick={() => {
+                          setEditingTemplate({...editingTemplate, parts: editingTemplate.parts.filter((_, i) => i !== idx)});
+                        }}>
+                          <Trash2 size={12} />
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Hardware Section */}
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <Label>Donanım</Label>
+                  <Button size="sm" onClick={() => {
+                    const newHw = {
+                      hardware_id: hardware[0]?.id || '',
+                      hardware_name: hardware[0]?.name || '',
+                      quantity_per_unit: 1,
+                      multiplier_field: 'door'
+                    };
+                    setEditingTemplate({...editingTemplate, hardware_list: [...(editingTemplate.hardware_list || []), newHw]});
+                  }} data-testid="template-add-hardware">
+                    <Plus size={14} className="mr-1" /> Donanım Ekle
+                  </Button>
+                </div>
+                {editingTemplate.hardware_list?.map((hw, idx) => (
+                  <Card key={idx} className="p-3 mb-2">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <Label className="text-xs">Donanım</Label>
+                        <Select value={hw.hardware_id} onValueChange={(val) => {
+                          const item = hardware.find(h => h.id === val);
+                          const newHw = [...editingTemplate.hardware_list];
+                          newHw[idx] = {...newHw[idx], hardware_id: val, hardware_name: item?.name || ''};
+                          setEditingTemplate({...editingTemplate, hardware_list: newHw});
+                        }}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {hardware.map(h => <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label className="text-xs">Adet/Birim</Label>
+                        <Input type="number" value={hw.quantity_per_unit} onChange={(e) => {
+                          const newHw = [...editingTemplate.hardware_list];
+                          newHw[idx] = {...newHw[idx], quantity_per_unit: parseInt(e.target.value)};
+                          setEditingTemplate({...editingTemplate, hardware_list: newHw});
+                        }} />
+                      </div>
+                      <div className="flex items-end">
+                        <Button size="sm" variant="destructive" onClick={() => {
+                          setEditingTemplate({...editingTemplate, hardware_list: editingTemplate.hardware_list.filter((_, i) => i !== idx)});
+                        }}>
+                          <Trash2 size={12} />
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Time Section */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Üretim Süresi (saat)</Label>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    value={editingTemplate.production_hours}
+                    onChange={(e) => setEditingTemplate({...editingTemplate, production_hours: parseFloat(e.target.value)})}
+                    data-testid="template-production-hours"
+                  />
+                </div>
+                <div>
+                  <Label>Montaj Süresi (saat)</Label>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    value={editingTemplate.assembly_hours}
+                    onChange={(e) => setEditingTemplate({...editingTemplate, assembly_hours: parseFloat(e.target.value)})}
+                    data-testid="template-assembly-hours"
+                  />
+                </div>
+              </div>
+
+              <Button onClick={handleSaveTemplate} className="w-full bg-purple-600 hover:bg-purple-700" data-testid="template-save-btn">
+                Kaydet
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Add From Library Button Component
+const AddFromLibraryButton = ({ workItemId, onAdd }) => {
+  const [open, setOpen] = useState(false);
+  const [templates, setTemplates] = useState([]);
+
+  const loadTemplates = async () => {
+    try {
+      const response = await axios.get(`${API}/component-templates`);
+      setTemplates(response.data);
+    } catch (error) {
+      toast.error('Şablonlar yüklenemedi');
+    }
+  };
+
+  useEffect(() => {
+    if (open) {
+      loadTemplates();
+    }
+  }, [open]);
+
+  const handleSelect = (template) => {
+    onAdd(template);
+    setOpen(false);
+    toast.success('Bileşen kütüphaneden eklendi');
+  };
+
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)} data-testid={`add-from-library-${workItemId}`}>
+        <Boxes size={14} className="mr-1" /> Kütüphaneden Ekle
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Bileşen Kütüphanesi</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto">
+            {templates.map((template) => (
+              <Card key={template.id} className="cursor-pointer hover:shadow-md transition" onClick={() => handleSelect(template)} data-testid={`select-template-${template.id}`}>
+                <CardHeader>
+                  <CardTitle className="text-sm">{template.name}</CardTitle>
+                  <CardDescription className="text-xs">{template.description || template.category}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-xs space-y-1">
+                    <p>{template.parts?.length || 0} parça, {template.hardware_list?.length || 0} donanım</p>
+                    <p>Üretim: {template.production_hours}h, Montaj: {template.assembly_hours}h</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
 function App() {
   return (
     <div className="App">
