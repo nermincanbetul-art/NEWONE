@@ -419,6 +419,79 @@ async def delete_finish(finish_id: str):
         raise HTTPException(status_code=404, detail="Finish not found")
     return {"message": "Finish deleted"}
 
+# Bid Report endpoints
+@api_router.post("/bid-reports", response_model=BidReport)
+async def create_bid_report(report: BidReportCreate):
+    # Get latest revision number for this project
+    existing_reports = await db.bid_reports.find({"project_id": report.project_id}, {"_id": 0}).to_list(1000)
+    revision_number = len(existing_reports) + 1
+    
+    # Calculate totals
+    material_total = report.material_cost + report.coverings_cost + report.finishes_cost + report.hardware_cost
+    labour_total = report.shop_labour_cost + report.installation_labour_cost
+    
+    # Add custom labour costs
+    for item in report.custom_labour_items:
+        labour_total += item.time * item.rate
+    
+    subtotal = material_total + labour_total
+    
+    # Calculate percentages
+    escalation_overhead = subtotal * (report.escalation_overhead_percent / 100)
+    logistics_management = subtotal * (report.logistics_management_percent / 100)
+    warranty = subtotal * (report.warranty_percent / 100)
+    
+    project_cost = subtotal + escalation_overhead + logistics_management + warranty
+    total = project_cost * (1 + report.markup_profit_percent / 100)
+    profit = total - project_cost
+    
+    report_obj = BidReport(
+        project_id=report.project_id,
+        revision_number=revision_number,
+        material_cost=report.material_cost,
+        coverings_cost=report.coverings_cost,
+        finishes_cost=report.finishes_cost,
+        hardware_cost=report.hardware_cost,
+        shop_labour_time=report.shop_labour_time,
+        shop_labour_cost=report.shop_labour_cost,
+        installation_labour_time=report.installation_labour_time,
+        installation_labour_cost=report.installation_labour_cost,
+        custom_labour_items=report.custom_labour_items,
+        escalation_overhead_percent=report.escalation_overhead_percent,
+        logistics_management_percent=report.logistics_management_percent,
+        warranty_percent=report.warranty_percent,
+        markup_profit_percent=report.markup_profit_percent,
+        subtotal=subtotal,
+        escalation_overhead=escalation_overhead,
+        logistics_management=logistics_management,
+        warranty=warranty,
+        project_cost=project_cost,
+        total=total,
+        profit=profit
+    )
+    
+    doc = report_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.bid_reports.insert_one(doc)
+    return report_obj
+
+@api_router.get("/bid-reports/project/{project_id}", response_model=List[BidReport])
+async def get_bid_reports_by_project(project_id: str):
+    reports = await db.bid_reports.find({"project_id": project_id}, {"_id": 0}).sort("revision_number", -1).to_list(1000)
+    for report in reports:
+        if isinstance(report['created_at'], str):
+            report['created_at'] = datetime.fromisoformat(report['created_at'])
+    return reports
+
+@api_router.get("/bid-reports/{report_id}", response_model=BidReport)
+async def get_bid_report(report_id: str):
+    report = await db.bid_reports.find_one({"id": report_id}, {"_id": 0})
+    if not report:
+        raise HTTPException(status_code=404, detail="Bid report not found")
+    if isinstance(report['created_at'], str):
+        report['created_at'] = datetime.fromisoformat(report['created_at'])
+    return report
+
 # Component Template endpoints
 @api_router.post("/component-templates", response_model=ComponentTemplate)
 async def create_component_template(template: ComponentTemplateCreate):
