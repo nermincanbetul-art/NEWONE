@@ -2131,6 +2131,7 @@ const ProjectDetailPage = () => {
   };
 
   const totals = calculateTotals();
+  const breakdown = calculateWorkItemBreakdown();
   const materialUsage = calculateMaterialUsage();
   
   // Calculate labor costs
