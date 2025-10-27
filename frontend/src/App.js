@@ -1307,7 +1307,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
                     )}
 
                     <Button onClick={handleCalculatePart} className="w-full bg-amber-600 hover:bg-amber-700" data-testid="calculate-part-btn">
-                      <Calculator size={16} className="mr-2" /> Hesapla ve Ekle
+                      <Calculator size={16} className="mr-2" /> {editingPartIndex !== null ? 'Güncelle' : 'Hesapla ve Ekle'}
                     </Button>
                   </div>
                 </DialogContent>
@@ -1331,9 +1331,14 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
                           {part.dimensions.depth > 0 && ` × D:${part.dimensions.depth}"`}
                         </p>
                       </div>
-                      <Button size="sm" variant="destructive" onClick={() => deletePart(partIdx)} data-testid={`delete-part-${partIdx}`}>
-                        <Trash2 size={12} />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="outline" onClick={() => handleEditPart(partIdx)} data-testid={`edit-part-${partIdx}`}>
+                          Düzenle
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => deletePart(partIdx)} data-testid={`delete-part-${partIdx}`}>
+                          <Trash2 size={12} />
+                        </Button>
+                      </div>
                     </div>
 
                     {/* Sub Parts with Material Selection */}
