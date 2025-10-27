@@ -2133,18 +2133,6 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
                         )}
                       </div>
                     )}
-
-                    {/* PVC Edge Display (not countertop) */}
-                    {part.part_category !== 'countertop' && part.has_pvc_edge && part.pvc_edge_length > 0 && (
-                      <div className="bg-amber-50 p-3 rounded space-y-2">
-                        <p className="text-xs font-semibold">PVC Edge: {part.pvc_edge_length.toFixed(2)} ft</p>
-                        {part.pvc_material_id && (
-                          <p className="text-xs text-neutral-600">
-                            Malzeme: {materials.find(m => m.id === part.pvc_material_id)?.name || 'Seçilmedi'}
-                          </p>
-                        )}
-                      </div>
-                    )}
                   </div>
                 </Card>
               ))}
