@@ -1171,10 +1171,10 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
       dimensions: part.dimensions,
       has_paint: part.has_paint || false,
       paint_material_id: part.paint_material_id,
-      sub_parts: part.sub_parts,
-      pvc_edge_length: part.pvc_edge_length || 0,
+      has_pvc_edge: part.has_pvc_edge || false,
       pvc_material_id: part.pvc_material_id,
-      pvc_material_name: part.pvc_material_name
+      sub_parts: part.sub_parts,
+      pvc_edge_length: part.pvc_edge_length || 0
     });
     setEditingPartIndex(partIdx);
     setPartFormOpen(true);
