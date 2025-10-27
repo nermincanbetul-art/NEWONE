@@ -40,6 +40,7 @@ class Material(BaseModel):
     supplier: str
     unit_price: float
     unit_type: str  # sqft, sheet, metre, feet
+    sheet_size: Optional[float] = None  # sqft per sheet (e.g., 4'x8' = 32 sqft)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class MaterialCreate(BaseModel):
@@ -48,6 +49,8 @@ class MaterialCreate(BaseModel):
     brand: str
     supplier: str
     unit_price: float
+    unit_type: str
+    sheet_size: Optional[float] = None
     unit_type: str
 
 class Hardware(BaseModel):
