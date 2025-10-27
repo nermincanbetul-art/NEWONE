@@ -35,7 +35,7 @@ class Material(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
-    type: str  # MDF, melamin, plywood, PVC
+    colors: List[str] = []  # Renk seçenekleri (örn: ["Beyaz", "Siyah", "Gri"])
     brand: str
     supplier: str
     unit_price: float
@@ -44,7 +44,7 @@ class Material(BaseModel):
 
 class MaterialCreate(BaseModel):
     name: str
-    type: str
+    colors: List[str] = []
     brand: str
     supplier: str
     unit_price: float
@@ -54,6 +54,7 @@ class Hardware(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
+    colors: List[str] = []  # Renk seçenekleri
     brand: str
     unit_type: str  # adet, set
     unit_price: float
@@ -62,6 +63,7 @@ class Hardware(BaseModel):
 
 class HardwareCreate(BaseModel):
     name: str
+    colors: List[str] = []
     brand: str
     unit_type: str
     unit_price: float
