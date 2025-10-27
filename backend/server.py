@@ -67,17 +67,24 @@ class HardwareCreate(BaseModel):
     unit_price: float
     supplier: str
 
-class ComponentPart(BaseModel):
-    part_type: str  # back, side, shelf, door
+class SubPart(BaseModel):
+    name: str  # side, back, bottom, front, etc.
     quantity: int
-    width: float
-    height: float
+    sqft: float
     material_id: str
     material_name: str
-    second_material_id: Optional[str] = None
-    second_material_name: Optional[str] = None
+
+class ComponentPart(BaseModel):
+    part_category: str  # box, door, drawer, shelf, countertop
+    dimensions: Dict[str, float]  # height, width, depth
+    has_paint: bool = False
+    paint_material_id: Optional[str] = None
+    paint_material_name: Optional[str] = None
+    paint_sqft: float = 0
+    sub_parts: List[SubPart] = []
     pvc_edge_length: float = 0  # in feet
     pvc_material_id: Optional[str] = None
+    pvc_material_name: Optional[str] = None
 
 class ComponentHardware(BaseModel):
     hardware_id: str
