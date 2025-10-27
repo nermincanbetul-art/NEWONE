@@ -394,8 +394,61 @@ const MaterialsPage = () => {
         </Dialog>
       </div>
 
+      {/* Filters */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Filtreler</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <Label>Tedarikçi</Label>
+              <Select value={filterSupplier} onValueChange={setFilterSupplier}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tüm tedarikçiler" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Tüm tedarikçiler</SelectItem>
+                  {uniqueSuppliers.map(supplier => (
+                    <SelectItem key={supplier} value={supplier}>{supplier}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Malzeme Adı</Label>
+              <Select value={filterName} onValueChange={setFilterName}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tüm malzemeler" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Tüm malzemeler</SelectItem>
+                  {uniqueNames.map(name => (
+                    <SelectItem key={name} value={name}>{name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Renk</Label>
+              <Select value={filterColor} onValueChange={setFilterColor}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tüm renkler" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Tüm renkler</SelectItem>
+                  {uniqueColors.map(color => (
+                    <SelectItem key={color} value={color}>{color}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {materials.map((material) => (
+        {filteredMaterials.map((material) => (
           <Card key={material.id} data-testid={`material-card-${material.id}`}>
             <CardHeader>
               <CardTitle className="text-lg">{material.name}</CardTitle>
