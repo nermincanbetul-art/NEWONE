@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Plus, Trash2, Home as HomeIcon, Package, Wrench, FolderOpen, Download, Calculator, Boxes, Layers, Sparkles } from "lucide-react";
+import { Plus, Trash2, Home as HomeIcon, Package, Wrench, FolderOpen, Download, Calculator, Boxes, Layers, Sparkles, FileText } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
