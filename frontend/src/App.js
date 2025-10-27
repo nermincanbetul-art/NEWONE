@@ -1036,7 +1036,7 @@ const ProjectsPage = () => {
       const response = await axios.post(`${API}/projects`, formData);
       toast.success('Proje oluşturuldu');
       setOpen(false);
-      setFormData({ name: '', description: '' });
+      setFormData({ name: '', description: '', closing_date: '', bidders: '', architect: '', location: '' });
       navigate(`/projeler/${response.data.id}`);
     } catch (error) {
       toast.error('Proje oluşturulamadı');
