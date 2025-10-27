@@ -1932,42 +1932,72 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
                       )}
                     </div>
 
-                    {/* PVC Edge Checkbox - NOT for Countertop */}
-                    {partFormData.part_category !== 'countertop' && (
-                      <div className="bg-amber-50 p-3 rounded space-y-2">
-                        <div className="flex items-center gap-2">
-                          <input 
-                            type="checkbox" 
-                            id="pvc-edge-checkbox"
-                            checked={partFormData.has_pvc_edge}
-                            onChange={(e) => setPartFormData({...partFormData, has_pvc_edge: e.target.checked})}
-                            className="w-4 h-4"
-                            data-testid="pvc-edge-checkbox"
-                          />
-                          <Label htmlFor="pvc-edge-checkbox" className="text-sm">PVC Edge Ekle (Otomatik Hesapla)</Label>
-                        </div>
-                        {partFormData.has_pvc_edge && (
-                          <div className="space-y-2">
-                            <p className="text-xs text-neutral-600">
-                              Tahmini Uzunluk: {calculatePVCEdge(partFormData.part_category, partFormData.dimensions).toFixed(2)} ft
-                            </p>
-                            <Select 
-                              value={partFormData.pvc_material_id || ''} 
-                              onValueChange={(val) => setPartFormData({...partFormData, pvc_material_id: val})}
-                            >
-                              <SelectTrigger className="h-8" data-testid="pvc-material-select">
-                                <SelectValue placeholder="PVC Edge malzemesi seçin" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {materials.filter(m => m.unit_type === 'feet' || m.name.toLowerCase().includes('pvc') || m.name.toLowerCase().includes('edge')).map(m => 
-                                  <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>
-                                )}
-                              </SelectContent>
-                            </Select>
+                    {/* Coverings Selection (Multiple) */}
+                    <div className="bg-teal-50 p-3 rounded space-y-2">
+                      <Label className="text-sm font-semibold">Coverings Seçin (Çoklu)</Label>
+                      <p className="text-xs text-neutral-600">Her covering malzeme sqft × 2 olarak hesaplanır</p>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {coverings && coverings.length > 0 ? coverings.map(cov => (
+                          <div key={cov.id} className="flex items-center gap-2">
+                            <input 
+                              type="checkbox"
+                              checked={partFormData.coverings.some(c => c.covering_id === cov.id)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setPartFormData({
+                                    ...partFormData, 
+                                    coverings: [...partFormData.coverings, { covering_id: cov.id, covering_name: cov.name, sqft: 0, edge_length_feet: 0 }]
+                                  });
+                                } else {
+                                  setPartFormData({
+                                    ...partFormData,
+                                    coverings: partFormData.coverings.filter(c => c.covering_id !== cov.id)
+                                  });
+                                }
+                              }}
+                              className="w-4 h-4"
+                            />
+                            <Label className="text-xs cursor-pointer">
+                              {cov.name} (${cov.unit_price}/{cov.unit_type})
+                              {(cov.name.toLowerCase().includes('pvc') || cov.name.toLowerCase().includes('edge')) && ' 🔵 Edge uzunluğu hesaplanır'}
+                            </Label>
                           </div>
-                        )}
+                        )) : <p className="text-xs text-neutral-500">Henüz covering eklenmemiş</p>}
                       </div>
-                    )}
+                    </div>
+
+                    {/* Finishes Selection (Multiple) */}
+                    <div className="bg-indigo-50 p-3 rounded space-y-2">
+                      <Label className="text-sm font-semibold">Finishes Seçin (Çoklu)</Label>
+                      <p className="text-xs text-neutral-600">Her finish malzeme sqft × 2 olarak hesaplanır</p>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {finishes && finishes.length > 0 ? finishes.map(fin => (
+                          <div key={fin.id} className="flex items-center gap-2">
+                            <input 
+                              type="checkbox"
+                              checked={partFormData.finishes.some(f => f.finish_id === fin.id)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setPartFormData({
+                                    ...partFormData, 
+                                    finishes: [...partFormData.finishes, { finish_id: fin.id, finish_name: fin.name, sqft: 0 }]
+                                  });
+                                } else {
+                                  setPartFormData({
+                                    ...partFormData,
+                                    finishes: partFormData.finishes.filter(f => f.finish_id !== fin.id)
+                                  });
+                                }
+                              }}
+                              className="w-4 h-4"
+                            />
+                            <Label className="text-xs cursor-pointer">
+                              {fin.name} (${fin.unit_price}/{fin.unit_type})
+                            </Label>
+                          </div>
+                        )) : <p className="text-xs text-neutral-500">Henüz finish eklenmemiş</p>}
+                      </div>
+                    </div>
 
                     <Button onClick={handleCalculatePart} className="w-full bg-amber-600 hover:bg-amber-700" data-testid="calculate-part-btn">
                       <Calculator size={16} className="mr-2" /> {editingPartIndex !== null ? 'Güncelle' : 'Hesapla ve Ekle'}
