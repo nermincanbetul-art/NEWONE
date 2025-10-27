@@ -1554,6 +1554,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Layout><Dashboard /></Layout>} />
+          <Route path="/bilesenler" element={<Layout><ComponentTemplatesPage /></Layout>} />
           <Route path="/malzemeler" element={<Layout><MaterialsPage /></Layout>} />
           <Route path="/donanim" element={<Layout><HardwarePage /></Layout>} />
           <Route path="/projeler" element={<Layout><ProjectsPage /></Layout>} />
