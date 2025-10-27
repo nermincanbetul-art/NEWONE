@@ -1080,6 +1080,24 @@ const ProjectsPage = () => {
                 <Label>Açıklama</Label>
                 <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} data-testid="project-description-input" />
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Kapanış Tarihi</Label>
+                  <Input type="date" value={formData.closing_date} onChange={(e) => setFormData({...formData, closing_date: e.target.value})} />
+                </div>
+                <div>
+                  <Label>Konum</Label>
+                  <Input value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} />
+                </div>
+              </div>
+              <div>
+                <Label>Mimar</Label>
+                <Input value={formData.architect} onChange={(e) => setFormData({...formData, architect: e.target.value})} />
+              </div>
+              <div>
+                <Label>Teklif Verenler (Bidders)</Label>
+                <Input value={formData.bidders} onChange={(e) => setFormData({...formData, bidders: e.target.value})} placeholder="Firma adlarını virgülle ayırın" />
+              </div>
               <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="project-submit-btn">Oluştur</Button>
             </form>
           </DialogContent>
