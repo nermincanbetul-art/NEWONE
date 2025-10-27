@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,17 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone
-
+from io import BytesIO
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.units import inch
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet
+from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment, PatternFill
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +27,377 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Models
+class Material(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    name: str
+    type: str  # MDF, melamin, plywood, PVC
+    brand: str
+    supplier: str
+    unit_price: float
+    unit_type: str  # sqft, sheet, metre, feet
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class MaterialCreate(BaseModel):
+    name: str
+    type: str
+    brand: str
+    supplier: str
+    unit_price: float
+    unit_type: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class Hardware(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    brand: str
+    unit_type: str  # adet, set
+    unit_price: float
+    supplier: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class HardwareCreate(BaseModel):
+    name: str
+    brand: str
+    unit_type: str
+    unit_price: float
+    supplier: str
+
+class ComponentPart(BaseModel):
+    part_type: str  # back, side, shelf, door
+    quantity: int
+    width: float
+    height: float
+    material_id: str
+    material_name: str
+    second_material_id: Optional[str] = None
+    second_material_name: Optional[str] = None
+    pvc_edge_length: float = 0  # in feet
+    pvc_material_id: Optional[str] = None
+
+class ComponentHardware(BaseModel):
+    hardware_id: str
+    hardware_name: str
+    quantity_per_unit: int  # per door/drawer
+    multiplier_field: str  # 'doors', 'shelves'
+
+class Component(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    parts: List[ComponentPart]
+    hardware_list: List[ComponentHardware]
+    production_hours: float
+    assembly_hours: float
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class WorkItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    quantity: int  # adet sayısı
+    components: List[Component]
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Project(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    description: str
+    work_items: List[WorkItem]
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ProjectCreate(BaseModel):
+    name: str
+    description: str
+
+# Material endpoints
+@api_router.post("/materials", response_model=Material)
+async def create_material(material: MaterialCreate):
+    mat_obj = Material(**material.model_dump())
+    doc = mat_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.materials.insert_one(doc)
+    return mat_obj
+
+@api_router.get("/materials", response_model=List[Material])
+async def get_materials():
+    materials = await db.materials.find({}, {"_id": 0}).to_list(1000)
+    for mat in materials:
+        if isinstance(mat['created_at'], str):
+            mat['created_at'] = datetime.fromisoformat(mat['created_at'])
+    return materials
+
+@api_router.delete("/materials/{material_id}")
+async def delete_material(material_id: str):
+    result = await db.materials.delete_one({"id": material_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Material not found")
+    return {"message": "Material deleted"}
+
+# Hardware endpoints
+@api_router.post("/hardware", response_model=Hardware)
+async def create_hardware(hardware: HardwareCreate):
+    hw_obj = Hardware(**hardware.model_dump())
+    doc = hw_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.hardware.insert_one(doc)
+    return hw_obj
+
+@api_router.get("/hardware", response_model=List[Hardware])
+async def get_hardware():
+    hardware = await db.hardware.find({}, {"_id": 0}).to_list(1000)
+    for hw in hardware:
+        if isinstance(hw['created_at'], str):
+            hw['created_at'] = datetime.fromisoformat(hw['created_at'])
+    return hardware
+
+@api_router.delete("/hardware/{hardware_id}")
+async def delete_hardware(hardware_id: str):
+    result = await db.hardware.delete_one({"id": hardware_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Hardware not found")
+    return {"message": "Hardware deleted"}
+
+# Project endpoints
+@api_router.post("/projects", response_model=Project)
+async def create_project(project: ProjectCreate):
+    proj_obj = Project(**project.model_dump(), work_items=[])
+    doc = proj_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.projects.insert_one(doc)
+    return proj_obj
+
+@api_router.get("/projects", response_model=List[Project])
+async def get_projects():
+    projects = await db.projects.find({}, {"_id": 0}).to_list(1000)
+    for proj in projects:
+        if isinstance(proj['created_at'], str):
+            proj['created_at'] = datetime.fromisoformat(proj['created_at'])
+    return projects
+
+@api_router.get("/projects/{project_id}", response_model=Project)
+async def get_project(project_id: str):
+    project = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    if isinstance(project['created_at'], str):
+        project['created_at'] = datetime.fromisoformat(project['created_at'])
+    return project
+
+@api_router.put("/projects/{project_id}", response_model=Project)
+async def update_project(project_id: str, project: Project):
+    doc = project.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    result = await db.projects.replace_one({"id": project_id}, doc)
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return project
+
+@api_router.delete("/projects/{project_id}")
+async def delete_project(project_id: str):
+    result = await db.projects.delete_one({"id": project_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return {"message": "Project deleted"}
+
+# Calculation helper
+def calculate_project_totals(project: Project):
+    total_cost = 0
+    total_production_hours = 0
+    total_assembly_hours = 0
+    total_sqft = 0
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    for work_item in project.work_items:
+        for component in work_item.components:
+            # Calculate sqft and material costs
+            for part in component.parts:
+                sqft = (part.width * part.height) / 144.0 * part.quantity
+                total_sqft += sqft * work_item.quantity
+                # Material costs calculated on frontend
+            
+            # Time calculations
+            total_production_hours += component.production_hours * work_item.quantity
+            total_assembly_hours += component.assembly_hours * work_item.quantity
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    return {
+        "total_sqft": round(total_sqft, 2),
+        "total_production_hours": round(total_production_hours, 2),
+        "total_assembly_hours": round(total_assembly_hours, 2),
+        "total_hours": round(total_production_hours + total_assembly_hours, 2)
+    }
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/projects/{project_id}/summary")
+async def get_project_summary(project_id: str):
+    project = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    if isinstance(project['created_at'], str):
+        project['created_at'] = datetime.fromisoformat(project['created_at'])
     
-    return status_checks
+    project_obj = Project(**project)
+    totals = calculate_project_totals(project_obj)
+    
+    return {
+        "project": project_obj,
+        "totals": totals
+    }
 
-# Include the router in the main app
+# Export PDF
+@api_router.get("/projects/{project_id}/export/pdf")
+async def export_project_pdf(project_id: str):
+    project = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4)
+    story = []
+    styles = getSampleStyleSheet()
+    
+    # Title
+    title = Paragraph(f"<b>Proje Raporu: {project['name']}</b>", styles['Title'])
+    story.append(title)
+    story.append(Spacer(1, 0.2 * inch))
+    
+    # Description
+    desc = Paragraph(f"Açıklama: {project['description']}", styles['Normal'])
+    story.append(desc)
+    story.append(Spacer(1, 0.3 * inch))
+    
+    # Work items summary
+    for work_item in project['work_items']:
+        wi_title = Paragraph(f"<b>İş Kalemi: {work_item['name']} (Adet: {work_item['quantity']})</b>", styles['Heading2'])
+        story.append(wi_title)
+        story.append(Spacer(1, 0.1 * inch))
+        
+        for component in work_item['components']:
+            comp_title = Paragraph(f"Bileşen: {component['name']}", styles['Heading3'])
+            story.append(comp_title)
+            
+            # Parts table
+            data = [['Parça', 'Adet', 'Genişlik', 'Yükseklik', 'Sqft']]
+            for part in component['parts']:
+                sqft = (part['width'] * part['height']) / 144.0 * part['quantity']
+                data.append([
+                    part['part_type'],
+                    str(part['quantity']),
+                    f"{part['width']}\"",
+                    f"{part['height']}\"",
+                    f"{sqft:.2f}"
+                ])
+            
+            table = Table(data)
+            table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 10),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+            story.append(table)
+            story.append(Spacer(1, 0.2 * inch))
+    
+    doc.build(story)
+    buffer.seek(0)
+    
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=project_{project['name']}.pdf"}
+    )
+
+# Export Excel
+@api_router.get("/projects/{project_id}/export/excel")
+async def export_project_excel(project_id: str):
+    project = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Proje Özeti"
+    
+    # Header
+    ws['A1'] = 'Proje Adı:'
+    ws['B1'] = project['name']
+    ws['A2'] = 'Açıklama:'
+    ws['B2'] = project['description']
+    
+    row = 4
+    for work_item in project['work_items']:
+        ws[f'A{row}'] = f"İş Kalemi: {work_item['name']} (Adet: {work_item['quantity']})"
+        ws[f'A{row}'].font = Font(bold=True, size=12)
+        row += 1
+        
+        for component in work_item['components']:
+            ws[f'A{row}'] = f"Bileşen: {component['name']}"
+            ws[f'A{row}'].font = Font(bold=True)
+            row += 1
+            
+            # Headers
+            headers = ['Parça Türü', 'Adet', 'Genişlik (in)', 'Yükseklik (in)', 'Sqft']
+            for col, header in enumerate(headers, start=1):
+                cell = ws.cell(row=row, column=col, value=header)
+                cell.font = Font(bold=True)
+                cell.fill = PatternFill(start_color='CCCCCC', end_color='CCCCCC', fill_type='solid')
+            row += 1
+            
+            # Parts
+            for part in component['parts']:
+                sqft = (part['width'] * part['height']) / 144.0 * part['quantity']
+                ws.cell(row=row, column=1, value=part['part_type'])
+                ws.cell(row=row, column=2, value=part['quantity'])
+                ws.cell(row=row, column=3, value=part['width'])
+                ws.cell(row=row, column=4, value=part['height'])
+                ws.cell(row=row, column=5, value=round(sqft, 2))
+                row += 1
+            
+            row += 1
+    
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+    
+    return StreamingResponse(
+        buffer,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename=project_{project['name']}.xlsx"}
+    )
+
+# Initialize sample data
+@api_router.post("/init-sample-data")
+async def init_sample_data():
+    # Check if data already exists
+    existing_materials = await db.materials.count_documents({})
+    if existing_materials > 0:
+        return {"message": "Sample data already exists"}
+    
+    # Sample materials
+    sample_materials = [
+        {"id": "mat-1", "name": "MDF AGT", "type": "MDF", "brand": "AGT", "supplier": "Tedarikçi A", "unit_price": 2.8, "unit_type": "sqft", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": "mat-2", "name": "Melamin Egger", "type": "Melamin", "brand": "Egger", "supplier": "Tedarikçi B", "unit_price": 1.2, "unit_type": "sqft", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": "mat-3", "name": "PVC Edge", "type": "PVC", "brand": "Generic", "supplier": "Tedarikçi C", "unit_price": 0.3, "unit_type": "feet", "created_at": datetime.now(timezone.utc).isoformat()},
+    ]
+    await db.materials.insert_many(sample_materials)
+    
+    # Sample hardware
+    sample_hardware = [
+        {"id": "hw-1", "name": "Menteşe", "brand": "Blum", "unit_type": "adet", "unit_price": 0.8, "supplier": "Tedarikçi D", "created_at": datetime.now(timezone.utc).isoformat()},
+        {"id": "hw-2", "name": "Kulp", "brand": "Generic", "unit_type": "adet", "unit_price": 3.0, "supplier": "Tedarikçi E", "created_at": datetime.now(timezone.utc).isoformat()},
+    ]
+    await db.hardware.insert_many(sample_hardware)
+    
+    return {"message": "Sample data initialized"}
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +408,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'

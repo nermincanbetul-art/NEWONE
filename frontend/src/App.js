@@ -1,39 +1,1082 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "sonner";
+import { Plus, Trash2, Home as HomeIcon, Package, Wrench, FolderOpen, Download, Calculator } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+// Layout Component
+const Layout = ({ children }) => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="min-h-screen flex">
+      {/* Sidebar */}
+      <aside className="w-64 bg-neutral-800 text-white p-6 flex flex-col">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-amber-500">Kitchen Millwork</h1>
+          <p className="text-sm text-neutral-400 mt-1">Yönetim Sistemi</p>
+        </div>
+
+        <nav className="space-y-2 flex-1">
+          <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <HomeIcon size={20} />
+            <span>Ana Sayfa</span>
+          </Link>
+          <Link to="/projeler" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <FolderOpen size={20} />
+            <span>Projeler</span>
+          </Link>
+          <Link to="/malzemeler" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <Package size={20} />
+            <span>Malzemeler</span>
+          </Link>
+          <Link to="/donanim" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <Wrench size={20} />
+            <span>Donanımlar</span>
+          </Link>
+        </nav>
+
+        <div className="text-xs text-neutral-500 mt-auto">
+          <p>v1.0.0</p>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 bg-neutral-50 overflow-auto">
+        <div className="max-w-7xl mx-auto p-8">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// Dashboard
+const Dashboard = () => {
+  const [stats, setStats] = useState({ projects: 0, materials: 0, hardware: 0 });
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    loadStats();
+  }, []);
+
+  const loadStats = async () => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const [projects, materials, hardware] = await Promise.all([
+        axios.get(`${API}/projects`),
+        axios.get(`${API}/materials`),
+        axios.get(`${API}/hardware`)
+      ]);
+      setStats({
+        projects: projects.data.length,
+        materials: materials.data.length,
+        hardware: hardware.data.length
+      });
+    } catch (error) {
+      console.error('Stats yüklenemedi:', error);
     }
   };
 
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-4xl font-bold text-neutral-800">Hoş Geldiniz</h1>
+        <p className="text-neutral-600 mt-2">Kitchen Millwork Yönetim ve Hesaplama Sistemi</p>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card className="border-amber-200 hover:shadow-lg transition cursor-pointer" onClick={() => navigate('/projeler')} data-testid="dashboard-projects-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-amber-700">
+              <FolderOpen size={24} />
+              Projeler
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-4xl font-bold text-neutral-800">{stats.projects}</p>
+            <p className="text-sm text-neutral-600 mt-2">Toplam proje sayısı</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-blue-200 hover:shadow-lg transition cursor-pointer" onClick={() => navigate('/malzemeler')} data-testid="dashboard-materials-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-blue-700">
+              <Package size={24} />
+              Malzemeler
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-4xl font-bold text-neutral-800">{stats.materials}</p>
+            <p className="text-sm text-neutral-600 mt-2">Kayıtlı malzeme</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-green-200 hover:shadow-lg transition cursor-pointer" onClick={() => navigate('/donanim')} data-testid="dashboard-hardware-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-green-700">
+              <Wrench size={24} />
+              Donanımlar
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-4xl font-bold text-neutral-800">{stats.hardware}</p>
+            <p className="text-sm text-neutral-600 mt-2">Kayıtlı donanım</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Quick Actions */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Hızlı İşlemler</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 gap-4">
+          <Button onClick={() => navigate('/projeler')} className="bg-amber-600 hover:bg-amber-700" data-testid="quick-new-project-btn">
+            <Plus size={16} className="mr-2" />
+            Yeni Proje Oluştur
+          </Button>
+          <Button onClick={() => navigate('/malzemeler')} variant="outline" data-testid="quick-add-material-btn">
+            <Plus size={16} className="mr-2" />
+            Malzeme Ekle
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+// Materials Page
+const MaterialsPage = () => {
+  const [materials, setMaterials] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '', type: 'MDF', brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
+  });
+
   useEffect(() => {
-    helloWorldApi();
+    loadMaterials();
   }, []);
 
+  const loadMaterials = async () => {
+    try {
+      const response = await axios.get(`${API}/materials`);
+      setMaterials(response.data);
+    } catch (error) {
+      toast.error('Malzemeler yüklenemedi');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/materials`, {
+        ...formData,
+        unit_price: parseFloat(formData.unit_price)
+      });
+      toast.success('Malzeme eklendi');
+      setOpen(false);
+      setFormData({ name: '', type: 'MDF', brand: '', supplier: '', unit_price: '', unit_type: 'sqft' });
+      loadMaterials();
+    } catch (error) {
+      toast.error('Malzeme eklenemedi');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}/materials/${id}`);
+      toast.success('Malzeme silindi');
+      loadMaterials();
+    } catch (error) {
+      toast.error('Malzeme silinemedi');
+    }
+  };
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">Malzemeler</h1>
+          <p className="text-neutral-600 mt-1">Malzeme kütüphanesini yönetin</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-amber-600 hover:bg-amber-700" data-testid="add-material-btn">
+              <Plus size={16} className="mr-2" />
+              Yeni Malzeme
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Yeni Malzeme Ekle</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label>Malzeme Adı</Label>
+                <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required data-testid="material-name-input" />
+              </div>
+              <div>
+                <Label>Tür</Label>
+                <Select value={formData.type} onValueChange={(val) => setFormData({...formData, type: val})}>
+                  <SelectTrigger data-testid="material-type-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="MDF">MDF</SelectItem>
+                    <SelectItem value="Melamin">Melamin</SelectItem>
+                    <SelectItem value="Plywood">Plywood</SelectItem>
+                    <SelectItem value="PVC">PVC</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Marka</Label>
+                <Input value={formData.brand} onChange={(e) => setFormData({...formData, brand: e.target.value})} required data-testid="material-brand-input" />
+              </div>
+              <div>
+                <Label>Tedarikçi</Label>
+                <Input value={formData.supplier} onChange={(e) => setFormData({...formData, supplier: e.target.value})} required data-testid="material-supplier-input" />
+              </div>
+              <div>
+                <Label>Birim Fiyat ($)</Label>
+                <Input type="number" step="0.01" value={formData.unit_price} onChange={(e) => setFormData({...formData, unit_price: e.target.value})} required data-testid="material-price-input" />
+              </div>
+              <div>
+                <Label>Birim Tipi</Label>
+                <Select value={formData.unit_type} onValueChange={(val) => setFormData({...formData, unit_type: val})}>
+                  <SelectTrigger data-testid="material-unit-type-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sqft">sqft</SelectItem>
+                    <SelectItem value="feet">feet</SelectItem>
+                    <SelectItem value="sheet">sheet</SelectItem>
+                    <SelectItem value="metre">metre</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="material-submit-btn">Kaydet</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {materials.map((material) => (
+          <Card key={material.id} data-testid={`material-card-${material.id}`}>
+            <CardHeader>
+              <CardTitle className="text-lg">{material.name}</CardTitle>
+              <CardDescription>{material.type} - {material.brand}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2 text-sm">
+                <p><span className="font-semibold">Tedarikçi:</span> {material.supplier}</p>
+                <p><span className="font-semibold">Fiyat:</span> ${material.unit_price} / {material.unit_type}</p>
+              </div>
+              <Button variant="destructive" size="sm" className="mt-4" onClick={() => handleDelete(material.id)} data-testid={`delete-material-${material.id}`}>
+                <Trash2 size={14} className="mr-1" /> Sil
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
+  );
+};
+
+// Hardware Page
+const HardwarePage = () => {
+  const [hardware, setHardware] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '', brand: '', unit_type: 'adet', unit_price: '', supplier: ''
+  });
+
+  useEffect(() => {
+    loadHardware();
+  }, []);
+
+  const loadHardware = async () => {
+    try {
+      const response = await axios.get(`${API}/hardware`);
+      setHardware(response.data);
+    } catch (error) {
+      toast.error('Donanımlar yüklenemedi');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/hardware`, {
+        ...formData,
+        unit_price: parseFloat(formData.unit_price)
+      });
+      toast.success('Donanım eklendi');
+      setOpen(false);
+      setFormData({ name: '', brand: '', unit_type: 'adet', unit_price: '', supplier: '' });
+      loadHardware();
+    } catch (error) {
+      toast.error('Donanım eklenemedi');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}/hardware/${id}`);
+      toast.success('Donanım silindi');
+      loadHardware();
+    } catch (error) {
+      toast.error('Donanım silinemedi');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">Donanımlar</h1>
+          <p className="text-neutral-600 mt-1">Donanım kütüphanesini yönetin</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-amber-600 hover:bg-amber-700" data-testid="add-hardware-btn">
+              <Plus size={16} className="mr-2" />
+              Yeni Donanım
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Yeni Donanım Ekle</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label>Donanım Adı</Label>
+                <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required data-testid="hardware-name-input" />
+              </div>
+              <div>
+                <Label>Marka</Label>
+                <Input value={formData.brand} onChange={(e) => setFormData({...formData, brand: e.target.value})} required data-testid="hardware-brand-input" />
+              </div>
+              <div>
+                <Label>Birim Tipi</Label>
+                <Select value={formData.unit_type} onValueChange={(val) => setFormData({...formData, unit_type: val})}>
+                  <SelectTrigger data-testid="hardware-unit-type-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="adet">adet</SelectItem>
+                    <SelectItem value="set">set</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Birim Fiyat ($)</Label>
+                <Input type="number" step="0.01" value={formData.unit_price} onChange={(e) => setFormData({...formData, unit_price: e.target.value})} required data-testid="hardware-price-input" />
+              </div>
+              <div>
+                <Label>Tedarikçi</Label>
+                <Input value={formData.supplier} onChange={(e) => setFormData({...formData, supplier: e.target.value})} required data-testid="hardware-supplier-input" />
+              </div>
+              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="hardware-submit-btn">Kaydet</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {hardware.map((hw) => (
+          <Card key={hw.id} data-testid={`hardware-card-${hw.id}`}>
+            <CardHeader>
+              <CardTitle className="text-lg">{hw.name}</CardTitle>
+              <CardDescription>{hw.brand}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2 text-sm">
+                <p><span className="font-semibold">Tedarikçi:</span> {hw.supplier}</p>
+                <p><span className="font-semibold">Fiyat:</span> ${hw.unit_price} / {hw.unit_type}</p>
+              </div>
+              <Button variant="destructive" size="sm" className="mt-4" onClick={() => handleDelete(hw.id)} data-testid={`delete-hardware-${hw.id}`}>
+                <Trash2 size={14} className="mr-1" /> Sil
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Projects List Page
+const ProjectsPage = () => {
+  const [projects, setProjects] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({ name: '', description: '' });
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    loadProjects();
+    initSampleData();
+  }, []);
+
+  const initSampleData = async () => {
+    try {
+      await axios.post(`${API}/init-sample-data`);
+    } catch (error) {
+      console.log('Sample data init:', error);
+    }
+  };
+
+  const loadProjects = async () => {
+    try {
+      const response = await axios.get(`${API}/projects`);
+      setProjects(response.data);
+    } catch (error) {
+      toast.error('Projeler yüklenemedi');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post(`${API}/projects`, formData);
+      toast.success('Proje oluşturuldu');
+      setOpen(false);
+      setFormData({ name: '', description: '' });
+      navigate(`/projeler/${response.data.id}`);
+    } catch (error) {
+      toast.error('Proje oluşturulamadı');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}/projects/${id}`);
+      toast.success('Proje silindi');
+      loadProjects();
+    } catch (error) {
+      toast.error('Proje silinemedi');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">Projeler</h1>
+          <p className="text-neutral-600 mt-1">Tüm projelerinizi görüntüleyin ve yönetin</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-amber-600 hover:bg-amber-700" data-testid="create-project-btn">
+              <Plus size={16} className="mr-2" />
+              Yeni Proje
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Yeni Proje Oluştur</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label>Proje Adı</Label>
+                <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required data-testid="project-name-input" />
+              </div>
+              <div>
+                <Label>Açıklama</Label>
+                <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} data-testid="project-description-input" />
+              </div>
+              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="project-submit-btn">Oluştur</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {projects.map((project) => (
+          <Card key={project.id} className="hover:shadow-lg transition cursor-pointer" onClick={() => navigate(`/projeler/${project.id}`)} data-testid={`project-card-${project.id}`}>
+            <CardHeader>
+              <CardTitle>{project.name}</CardTitle>
+              <CardDescription>{project.description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-neutral-600">{project.work_items?.length || 0} İş Kalemi</p>
+              <div className="flex gap-2 mt-4">
+                <Button size="sm" onClick={(e) => { e.stopPropagation(); navigate(`/projeler/${project.id}`); }} data-testid={`view-project-${project.id}`}>Görüntüle</Button>
+                <Button variant="destructive" size="sm" onClick={(e) => { e.stopPropagation(); handleDelete(project.id); }} data-testid={`delete-project-${project.id}`}>
+                  <Trash2 size={14} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Project Detail Page
+const ProjectDetailPage = () => {
+  const { id } = useParams();
+  const [project, setProject] = useState(null);
+  const [materials, setMaterials] = useState([]);
+  const [hardware, setHardware] = useState([]);
+  const [editingWorkItem, setEditingWorkItem] = useState(null);
+  const [editingComponent, setEditingComponent] = useState(null);
+
+  useEffect(() => {
+    loadProject();
+    loadMaterials();
+    loadHardware();
+  }, [id]);
+
+  const loadProject = async () => {
+    try {
+      const response = await axios.get(`${API}/projects/${id}`);
+      setProject(response.data);
+    } catch (error) {
+      toast.error('Proje yüklenemedi');
+    }
+  };
+
+  const loadMaterials = async () => {
+    try {
+      const response = await axios.get(`${API}/materials`);
+      setMaterials(response.data);
+    } catch (error) {
+      console.error('Materials load error');
+    }
+  };
+
+  const loadHardware = async () => {
+    try {
+      const response = await axios.get(`${API}/hardware`);
+      setHardware(response.data);
+    } catch (error) {
+      console.error('Hardware load error');
+    }
+  };
+
+  const saveProject = async (updatedProject) => {
+    try {
+      await axios.put(`${API}/projects/${id}`, updatedProject);
+      setProject(updatedProject);
+      toast.success('Kaydedildi');
+    } catch (error) {
+      toast.error('Kaydetme hatası');
+    }
+  };
+
+  const addWorkItem = () => {
+    const newWorkItem = {
+      id: `wi-${Date.now()}`,
+      name: 'Yeni İş Kalemi',
+      quantity: 1,
+      components: [],
+      created_at: new Date().toISOString()
+    };
+    const updated = { ...project, work_items: [...project.work_items, newWorkItem] };
+    saveProject(updated);
+  };
+
+  const deleteWorkItem = (workItemId) => {
+    const updated = {
+      ...project,
+      work_items: project.work_items.filter(wi => wi.id !== workItemId)
+    };
+    saveProject(updated);
+  };
+
+  const updateWorkItem = (workItemId, updates) => {
+    const updated = {
+      ...project,
+      work_items: project.work_items.map(wi => wi.id === workItemId ? { ...wi, ...updates } : wi)
+    };
+    saveProject(updated);
+  };
+
+  const addComponent = (workItemId) => {
+    const newComponent = {
+      id: `comp-${Date.now()}`,
+      name: 'Yeni Bileşen',
+      parts: [],
+      hardware_list: [],
+      production_hours: 0,
+      assembly_hours: 0,
+      created_at: new Date().toISOString()
+    };
+    const updated = {
+      ...project,
+      work_items: project.work_items.map(wi => 
+        wi.id === workItemId 
+          ? { ...wi, components: [...wi.components, newComponent] }
+          : wi
+      )
+    };
+    saveProject(updated);
+  };
+
+  const deleteComponent = (workItemId, componentId) => {
+    const updated = {
+      ...project,
+      work_items: project.work_items.map(wi =>
+        wi.id === workItemId
+          ? { ...wi, components: wi.components.filter(c => c.id !== componentId) }
+          : wi
+      )
+    };
+    saveProject(updated);
+  };
+
+  const updateComponent = (workItemId, componentId, updates) => {
+    const updated = {
+      ...project,
+      work_items: project.work_items.map(wi =>
+        wi.id === workItemId
+          ? { ...wi, components: wi.components.map(c => c.id === componentId ? { ...c, ...updates } : c) }
+          : wi
+      )
+    };
+    saveProject(updated);
+  };
+
+  const calculateTotals = () => {
+    let totalCost = 0;
+    let totalSqft = 0;
+    let totalProductionHours = 0;
+    let totalAssemblyHours = 0;
+
+    project?.work_items?.forEach(workItem => {
+      workItem.components.forEach(component => {
+        component.parts.forEach(part => {
+          const sqft = (part.width * part.height / 144) * part.quantity;
+          totalSqft += sqft * workItem.quantity;
+
+          const material = materials.find(m => m.id === part.material_id);
+          if (material) {
+            totalCost += sqft * material.unit_price * workItem.quantity;
+          }
+
+          if (part.second_material_id) {
+            const secondMat = materials.find(m => m.id === part.second_material_id);
+            if (secondMat) {
+              totalCost += sqft * secondMat.unit_price * workItem.quantity;
+            }
+          }
+
+          if (part.pvc_edge_length > 0 && part.pvc_material_id) {
+            const pvcMat = materials.find(m => m.id === part.pvc_material_id);
+            if (pvcMat) {
+              totalCost += part.pvc_edge_length * pvcMat.unit_price * workItem.quantity;
+            }
+          }
+        });
+
+        component.hardware_list.forEach(hw => {
+          const hardwareItem = hardware.find(h => h.id === hw.hardware_id);
+          if (hardwareItem) {
+            const multiplier = component.parts.filter(p => p.part_type === hw.multiplier_field).reduce((sum, p) => sum + p.quantity, 0);
+            totalCost += hardwareItem.unit_price * hw.quantity_per_unit * multiplier * workItem.quantity;
+          }
+        });
+
+        totalProductionHours += component.production_hours * workItem.quantity;
+        totalAssemblyHours += component.assembly_hours * workItem.quantity;
+      });
+    });
+
+    return {
+      totalCost: totalCost.toFixed(2),
+      totalSqft: totalSqft.toFixed(2),
+      totalProductionHours: totalProductionHours.toFixed(2),
+      totalAssemblyHours: totalAssemblyHours.toFixed(2),
+      totalHours: (totalProductionHours + totalAssemblyHours).toFixed(2)
+    };
+  };
+
+  const exportPDF = async () => {
+    try {
+      const response = await axios.get(`${API}/projects/${id}/export/pdf`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${project.name}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success('PDF indirildi');
+    } catch (error) {
+      toast.error('PDF oluşturulamadı');
+    }
+  };
+
+  const exportExcel = async () => {
+    try {
+      const response = await axios.get(`${API}/projects/${id}/export/excel`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${project.name}.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success('Excel indirildi');
+    } catch (error) {
+      toast.error('Excel oluşturulamadı');
+    }
+  };
+
+  if (!project) return <div>Yükleniyor...</div>;
+
+  const totals = calculateTotals();
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-neutral-800">{project.name}</h1>
+        <p className="text-neutral-600 mt-1">{project.description}</p>
+      </div>
+
+      {/* Summary Card */}
+      <Card className="bg-amber-50 border-amber-200">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-amber-800">
+            <Calculator size={24} />
+            Proje Özeti
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+            <div>
+              <p className="text-2xl font-bold text-neutral-800">${totals.totalCost}</p>
+              <p className="text-sm text-neutral-600">Toplam Maliyet</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-neutral-800">{totals.totalSqft}</p>
+              <p className="text-sm text-neutral-600">Toplam Sqft</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-neutral-800">{totals.totalProductionHours}h</p>
+              <p className="text-sm text-neutral-600">Üretim Süresi</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-neutral-800">{totals.totalAssemblyHours}h</p>
+              <p className="text-sm text-neutral-600">Montaj Süresi</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-neutral-800">{totals.totalHours}h</p>
+              <p className="text-sm text-neutral-600">Toplam Süre</p>
+            </div>
+          </div>
+          <div className="flex gap-2 mt-4">
+            <Button onClick={exportPDF} variant="outline" size="sm" data-testid="export-pdf-btn">
+              <Download size={14} className="mr-2" /> PDF İndir
+            </Button>
+            <Button onClick={exportExcel} variant="outline" size="sm" data-testid="export-excel-btn">
+              <Download size={14} className="mr-2" /> Excel İndir
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Work Items */}
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <h2 className="text-2xl font-bold text-neutral-800">İş Kalemleri</h2>
+          <Button onClick={addWorkItem} className="bg-amber-600 hover:bg-amber-700" data-testid="add-work-item-btn">
+            <Plus size={16} className="mr-2" /> İş Kalemi Ekle
+          </Button>
+        </div>
+
+        {project.work_items?.map((workItem) => (
+          <Card key={workItem.id} data-testid={`work-item-card-${workItem.id}`}>
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <Input
+                    value={workItem.name}
+                    onChange={(e) => updateWorkItem(workItem.id, { name: e.target.value })}
+                    className="text-xl font-bold mb-2"
+                    data-testid={`work-item-name-${workItem.id}`}
+                  />
+                  <div className="flex items-center gap-2 mt-2">
+                    <Label>Adet:</Label>
+                    <Input
+                      type="number"
+                      value={workItem.quantity}
+                      onChange={(e) => updateWorkItem(workItem.id, { quantity: parseInt(e.target.value) })}
+                      className="w-20"
+                      data-testid={`work-item-quantity-${workItem.id}`}
+                    />
+                  </div>
+                </div>
+                <Button variant="destructive" size="sm" onClick={() => deleteWorkItem(workItem.id)} data-testid={`delete-work-item-${workItem.id}`}>
+                  <Trash2 size={14} />
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="font-semibold">Bileşenler</h3>
+                  <Button size="sm" onClick={() => addComponent(workItem.id)} data-testid={`add-component-${workItem.id}`}>
+                    <Plus size={14} className="mr-1" /> Bileşen Ekle
+                  </Button>
+                </div>
+
+                {workItem.components?.map((component) => (
+                  <ComponentEditor
+                    key={component.id}
+                    component={component}
+                    workItemId={workItem.id}
+                    materials={materials}
+                    hardware={hardware}
+                    onUpdate={(updates) => updateComponent(workItem.id, component.id, updates)}
+                    onDelete={() => deleteComponent(workItem.id, component.id)}
+                  />
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Component Editor
+const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate, onDelete }) => {
+  const [expanded, setExpanded] = useState(false);
+
+  const addPart = () => {
+    const newPart = {
+      part_type: 'door',
+      quantity: 1,
+      width: 0,
+      height: 0,
+      material_id: materials[0]?.id || '',
+      material_name: materials[0]?.name || '',
+      second_material_id: null,
+      second_material_name: null,
+      pvc_edge_length: 0,
+      pvc_material_id: null
+    };
+    onUpdate({ parts: [...component.parts, newPart] });
+  };
+
+  const updatePart = (index, updates) => {
+    const newParts = [...component.parts];
+    newParts[index] = { ...newParts[index], ...updates };
+    onUpdate({ parts: newParts });
+  };
+
+  const deletePart = (index) => {
+    onUpdate({ parts: component.parts.filter((_, i) => i !== index) });
+  };
+
+  const addHardware = () => {
+    const newHw = {
+      hardware_id: hardware[0]?.id || '',
+      hardware_name: hardware[0]?.name || '',
+      quantity_per_unit: 1,
+      multiplier_field: 'door'
+    };
+    onUpdate({ hardware_list: [...component.hardware_list, newHw] });
+  };
+
+  const updateHardware = (index, updates) => {
+    const newHw = [...component.hardware_list];
+    newHw[index] = { ...newHw[index], ...updates };
+    onUpdate({ hardware_list: newHw });
+  };
+
+  const deleteHardware = (index) => {
+    onUpdate({ hardware_list: component.hardware_list.filter((_, i) => i !== index) });
+  };
+
+  return (
+    <Card className="bg-neutral-50" data-testid={`component-card-${component.id}`}>
+      <CardHeader>
+        <div className="flex justify-between items-center">
+          <Input
+            value={component.name}
+            onChange={(e) => onUpdate({ name: e.target.value })}
+            className="font-semibold"
+            data-testid={`component-name-${component.id}`}
+          />
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => setExpanded(!expanded)} data-testid={`toggle-component-${component.id}`}>
+              {expanded ? 'Daralt' : 'Genişlet'}
+            </Button>
+            <Button size="sm" variant="destructive" onClick={onDelete} data-testid={`delete-component-${component.id}`}>
+              <Trash2 size={14} />
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+      {expanded && (
+        <CardContent className="space-y-4">
+          <Tabs defaultValue="parts">
+            <TabsList>
+              <TabsTrigger value="parts">Parçalar</TabsTrigger>
+              <TabsTrigger value="hardware">Donanım</TabsTrigger>
+              <TabsTrigger value="time">Süre</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="parts" className="space-y-2">
+              <Button size="sm" onClick={addPart} data-testid={`add-part-${component.id}`}>
+                <Plus size={14} className="mr-1" /> Parça Ekle
+              </Button>
+              {component.parts.map((part, idx) => (
+                <Card key={idx} className="p-3" data-testid={`part-card-${idx}`}>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <div>
+                      <Label className="text-xs">Parça Türü</Label>
+                      <Select value={part.part_type} onValueChange={(val) => updatePart(idx, { part_type: val })}>
+                        <SelectTrigger data-testid={`part-type-${idx}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="door">Kapak</SelectItem>
+                          <SelectItem value="back">Arka Panel</SelectItem>
+                          <SelectItem value="side">Yan Panel</SelectItem>
+                          <SelectItem value="shelf">Raf</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Adet</Label>
+                      <Input type="number" value={part.quantity} onChange={(e) => updatePart(idx, { quantity: parseInt(e.target.value) })} data-testid={`part-quantity-${idx}`} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Genişlik (in)</Label>
+                      <Input type="number" step="0.1" value={part.width} onChange={(e) => updatePart(idx, { width: parseFloat(e.target.value) })} data-testid={`part-width-${idx}`} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Yükseklik (in)</Label>
+                      <Input type="number" step="0.1" value={part.height} onChange={(e) => updatePart(idx, { height: parseFloat(e.target.value) })} data-testid={`part-height-${idx}`} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Malzeme</Label>
+                      <Select value={part.material_id} onValueChange={(val) => {
+                        const mat = materials.find(m => m.id === val);
+                        updatePart(idx, { material_id: val, material_name: mat?.name || '' });
+                      }}>
+                        <SelectTrigger data-testid={`part-material-${idx}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {materials.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">PVC Kenar (ft)</Label>
+                      <Input type="number" step="0.1" value={part.pvc_edge_length} onChange={(e) => updatePart(idx, { pvc_edge_length: parseFloat(e.target.value) })} data-testid={`part-pvc-${idx}`} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Sqft</Label>
+                      <Input value={((part.width * part.height / 144) * part.quantity).toFixed(2)} disabled />
+                    </div>
+                    <div className="flex items-end">
+                      <Button size="sm" variant="destructive" onClick={() => deletePart(idx)} data-testid={`delete-part-${idx}`}>
+                        <Trash2 size={12} />
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </TabsContent>
+
+            <TabsContent value="hardware" className="space-y-2">
+              <Button size="sm" onClick={addHardware} data-testid={`add-hardware-${component.id}`}>
+                <Plus size={14} className="mr-1" /> Donanım Ekle
+              </Button>
+              {component.hardware_list.map((hw, idx) => (
+                <Card key={idx} className="p-3" data-testid={`hardware-item-${idx}`}>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <div>
+                      <Label className="text-xs">Donanım</Label>
+                      <Select value={hw.hardware_id} onValueChange={(val) => {
+                        const item = hardware.find(h => h.id === val);
+                        updateHardware(idx, { hardware_id: val, hardware_name: item?.name || '' });
+                      }}>
+                        <SelectTrigger data-testid={`hardware-select-${idx}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {hardware.map(h => <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Adet/Birim</Label>
+                      <Input type="number" value={hw.quantity_per_unit} onChange={(e) => updateHardware(idx, { quantity_per_unit: parseInt(e.target.value) })} data-testid={`hardware-quantity-${idx}`} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Çarpan</Label>
+                      <Select value={hw.multiplier_field} onValueChange={(val) => updateHardware(idx, { multiplier_field: val })}>
+                        <SelectTrigger data-testid={`hardware-multiplier-${idx}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="door">Kapak</SelectItem>
+                          <SelectItem value="shelf">Raf</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex items-end">
+                      <Button size="sm" variant="destructive" onClick={() => deleteHardware(idx)} data-testid={`delete-hardware-item-${idx}`}>
+                        <Trash2 size={12} />
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </TabsContent>
+
+            <TabsContent value="time">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Üretim Süresi (saat)</Label>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    value={component.production_hours}
+                    onChange={(e) => onUpdate({ production_hours: parseFloat(e.target.value) })}
+                    data-testid={`production-hours-${component.id}`}
+                  />
+                </div>
+                <div>
+                  <Label>Montaj Süresi (saat)</Label>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    value={component.assembly_hours}
+                    onChange={(e) => onUpdate({ assembly_hours: parseFloat(e.target.value) })}
+                    data-testid={`assembly-hours-${component.id}`}
+                  />
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      )}
+    </Card>
   );
 };
 
@@ -42,9 +1085,11 @@ function App() {
     <div className="App">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<Layout><Dashboard /></Layout>} />
+          <Route path="/malzemeler" element={<Layout><MaterialsPage /></Layout>} />
+          <Route path="/donanim" element={<Layout><HardwarePage /></Layout>} />
+          <Route path="/projeler" element={<Layout><ProjectsPage /></Layout>} />
+          <Route path="/projeler/:id" element={<Layout><ProjectDetailPage /></Layout>} />
         </Routes>
       </BrowserRouter>
     </div>
