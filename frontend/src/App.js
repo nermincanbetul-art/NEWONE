@@ -437,7 +437,7 @@ const HardwarePage = () => {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Yeni Donanım Ekle</DialogTitle>
+              <DialogTitle>{editingId ? 'Donanım Düzenle' : 'Yeni Donanım Ekle'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -468,7 +468,9 @@ const HardwarePage = () => {
                 <Label>Tedarikçi</Label>
                 <Input value={formData.supplier} onChange={(e) => setFormData({...formData, supplier: e.target.value})} required data-testid="hardware-supplier-input" />
               </div>
-              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="hardware-submit-btn">Kaydet</Button>
+              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="hardware-submit-btn">
+                {editingId ? 'Güncelle' : 'Kaydet'}
+              </Button>
             </form>
           </DialogContent>
         </Dialog>
@@ -486,9 +488,14 @@ const HardwarePage = () => {
                 <p><span className="font-semibold">Tedarikçi:</span> {hw.supplier}</p>
                 <p><span className="font-semibold">Fiyat:</span> ${hw.unit_price} / {hw.unit_type}</p>
               </div>
-              <Button variant="destructive" size="sm" className="mt-4" onClick={() => handleDelete(hw.id)} data-testid={`delete-hardware-${hw.id}`}>
-                <Trash2 size={14} className="mr-1" /> Sil
-              </Button>
+              <div className="flex gap-2 mt-4">
+                <Button size="sm" onClick={() => handleEdit(hw)} data-testid={`edit-hardware-${hw.id}`}>
+                  Düzenle
+                </Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(hw.id)} data-testid={`delete-hardware-${hw.id}`}>
+                  <Trash2 size={14} className="mr-1" /> Sil
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
