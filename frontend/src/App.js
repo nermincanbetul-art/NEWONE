@@ -1645,7 +1645,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
               </Dialog>
 
               {/* Display Hardware List */}
-              {component.hardware_list?.map((hw, idx) => (
+              {hardwareList.map((hw, idx) => (
                 <Card key={idx} className="p-3" data-testid={`hardware-item-${idx}`}>
                   <div className="flex justify-between items-center">
                     <div className="space-y-1">
