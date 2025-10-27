@@ -334,9 +334,14 @@ const MaterialsPage = () => {
                 <p><span className="font-semibold">Tedarikçi:</span> {material.supplier}</p>
                 <p><span className="font-semibold">Fiyat:</span> ${material.unit_price} / {material.unit_type}</p>
               </div>
-              <Button variant="destructive" size="sm" className="mt-4" onClick={() => handleDelete(material.id)} data-testid={`delete-material-${material.id}`}>
-                <Trash2 size={14} className="mr-1" /> Sil
-              </Button>
+              <div className="flex gap-2 mt-4">
+                <Button size="sm" onClick={() => handleEdit(material)} data-testid={`edit-material-${material.id}`}>
+                  Düzenle
+                </Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(material.id)} data-testid={`delete-material-${material.id}`}>
+                  <Trash2 size={14} className="mr-1" /> Sil
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
