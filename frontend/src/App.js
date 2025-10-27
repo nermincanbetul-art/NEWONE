@@ -989,9 +989,36 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
     dimensions: { height: 0, width: 0, depth: 0 },
     has_paint: false,
     paint_material_id: null,
+    has_pvc_edge: false,
+    pvc_material_id: null,
     sub_parts: [],
     pvc_edge_length: 0
   });
+
+  const calculatePVCEdge = (category, dimensions) => {
+    const { height, width, depth } = dimensions;
+    let pvcLength = 0;
+
+    if (category === 'box') {
+      // Side panels: (H + D) × 2 sides × 2 edges = 4(H+D)
+      // Back: (H + W) × 2 edges = 2(H+W)
+      // Bottom: (W + D) × 2 edges = 2(W+D)
+      pvcLength = (4 * (height + depth) + 2 * (height + width) + 2 * (width + depth)) / 12;
+    } else if (category === 'door') {
+      // Front face perimeter: 2W + 2H
+      pvcLength = (2 * width + 2 * height) / 12;
+    } else if (category === 'drawer') {
+      // Front: 2W + 2H
+      // Sides: 2(2H + 2D) = 4H + 4D
+      // Back: 2W + 2H
+      pvcLength = (4 * width + 6 * height + 4 * depth) / 12;
+    } else if (category === 'shelf') {
+      // Front edge only: W
+      pvcLength = width / 12;
+    }
+
+    return pvcLength;
+  };
 
   const calculateSubParts = (category, dimensions) => {
     const { height, width, depth } = dimensions;
