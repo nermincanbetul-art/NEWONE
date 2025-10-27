@@ -556,6 +556,16 @@ const HardwarePage = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-2 text-sm">
+                {hw.colors && hw.colors.length > 0 && (
+                  <div>
+                    <span className="font-semibold">Renkler:</span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {hw.colors.map((color, idx) => (
+                        <span key={idx} className="bg-neutral-200 px-2 py-0.5 rounded text-xs">{color}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <p><span className="font-semibold">Tedarikçi:</span> {hw.supplier}</p>
                 <p><span className="font-semibold">Fiyat:</span> ${hw.unit_price} / {hw.unit_type}</p>
               </div>
