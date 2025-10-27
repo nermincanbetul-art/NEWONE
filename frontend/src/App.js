@@ -998,7 +998,14 @@ const HardwarePage = () => {
 const ProjectsPage = () => {
   const [projects, setProjects] = useState([]);
   const [open, setOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: '', description: '' });
+  const [formData, setFormData] = useState({ 
+    name: '', 
+    description: '', 
+    closing_date: '', 
+    bidders: '', 
+    architect: '', 
+    location: '' 
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
