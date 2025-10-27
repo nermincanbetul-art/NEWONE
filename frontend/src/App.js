@@ -2297,9 +2297,27 @@ const ProjectDetailPage = () => {
               <h3 className="font-semibold text-lg mb-3 text-blue-900">Substrate (Malzemeler)</h3>
               <div className="space-y-2">
                 {Object.values(materialUsage.substrates).map((item, idx) => (
-                  <div key={idx} className="flex justify-between items-center p-2 bg-blue-50 rounded">
-                    <span className="font-medium">{item.name}</span>
-                    <span className="text-neutral-700">{item.total.toFixed(2)} {item.unit}</span>
+                  <div key={idx} className="p-3 bg-blue-50 rounded">
+                    <div className="flex justify-between items-center">
+                      <span className="font-medium">{item.name}</span>
+                      <span className="text-neutral-700 font-semibold">
+                        {item.unit === 'sheet' && item.sheet_size 
+                          ? `${item.sheetsNeeded} sheets`
+                          : `${item.totalWithWaste.toFixed(2)} ${item.unit}`
+                        }
+                      </span>
+                    </div>
+                    <div className="text-xs text-neutral-600 mt-1">
+                      <span>Firesiz: {item.total.toFixed(2)} {item.unit === 'sheet' ? 'sqft' : item.unit}</span>
+                      <span className="mx-2">→</span>
+                      <span>%10 Fire ile: {item.totalWithWaste.toFixed(2)} {item.unit === 'sheet' ? 'sqft' : item.unit}</span>
+                      {item.unit === 'sheet' && item.sheet_size && (
+                        <>
+                          <span className="mx-2">→</span>
+                          <span className="font-semibold">{item.sheetsNeeded} sheet gerekli (her sheet {item.sheet_size} sqft)</span>
+                        </>
+                      )}
+                    </div>
                   </div>
                 ))}
                 {Object.keys(materialUsage.substrates).length === 0 && (
