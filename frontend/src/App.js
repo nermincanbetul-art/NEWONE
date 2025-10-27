@@ -1089,16 +1089,42 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
 
   const handleCalculatePart = () => {
     const subParts = calculateSubParts(partFormData.part_category, partFormData.dimensions);
+    
+    // Calculate PVC edge for countertop if not provided
+    let pvcEdge = partFormData.pvc_edge_length;
+    if (partFormData.part_category === 'countertop' && pvcEdge === 0) {
+      pvcEdge = ((2 * partFormData.dimensions.width) + (2 * partFormData.dimensions.depth)) / 12;
+    }
+    
     const newPart = {
       ...partFormData,
       sub_parts: subParts,
+      pvc_edge_length: pvcEdge,
       paint_sqft: partFormData.has_paint && partFormData.part_category === 'door' 
         ? ((partFormData.dimensions.height * partFormData.dimensions.width) / 144) * 2 
         : 0
     };
     
-    onUpdate({ parts: [...(component.parts || []), newPart] });
+    if (editingPartIndex !== null) {
+      // Update existing part
+      const newParts = [...component.parts];
+      // Keep existing material selections from sub_parts
+      newPart.sub_parts = newPart.sub_parts.map((sp, idx) => ({
+        ...sp,
+        material_id: component.parts[editingPartIndex].sub_parts[idx]?.material_id || sp.material_id,
+        material_name: component.parts[editingPartIndex].sub_parts[idx]?.material_name || sp.material_name
+      }));
+      newParts[editingPartIndex] = newPart;
+      onUpdate({ parts: newParts });
+      toast.success('Parça güncellendi');
+    } else {
+      // Add new part
+      onUpdate({ parts: [...(component.parts || []), newPart] });
+      toast.success('Parça eklendi');
+    }
+    
     setPartFormOpen(false);
+    setEditingPartIndex(null);
     setPartFormData({
       part_category: 'box',
       dimensions: { height: 0, width: 0, depth: 0 },
@@ -1107,7 +1133,22 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
       sub_parts: [],
       pvc_edge_length: 0
     });
-    toast.success('Parça eklendi');
+  };
+
+  const handleEditPart = (partIdx) => {
+    const part = component.parts[partIdx];
+    setPartFormData({
+      part_category: part.part_category,
+      dimensions: part.dimensions,
+      has_paint: part.has_paint || false,
+      paint_material_id: part.paint_material_id,
+      sub_parts: part.sub_parts,
+      pvc_edge_length: part.pvc_edge_length || 0,
+      pvc_material_id: part.pvc_material_id,
+      pvc_material_name: part.pvc_material_name
+    });
+    setEditingPartIndex(partIdx);
+    setPartFormOpen(true);
   };
 
   const updateSubPartMaterial = (partIdx, subPartIdx, materialId, materialName) => {
