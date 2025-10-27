@@ -494,6 +494,11 @@ const CoveringsPage = () => {
     name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
   });
   const [colorInput, setColorInput] = useState('');
+  
+  // Filters
+  const [filterSupplier, setFilterSupplier] = useState('');
+  const [filterName, setFilterName] = useState('');
+  const [filterColor, setFilterColor] = useState('');
 
   useEffect(() => {
     loadCoverings();
@@ -507,6 +512,19 @@ const CoveringsPage = () => {
       toast.error('Coverings yüklenemedi');
     }
   };
+  
+  // Get unique values for filters
+  const uniqueSuppliers = [...new Set(coverings.map(c => c.supplier))];
+  const uniqueNames = [...new Set(coverings.map(c => c.name))];
+  const uniqueColors = [...new Set(coverings.flatMap(c => c.colors || []))];
+  
+  // Filter coverings
+  const filteredCoverings = coverings.filter(covering => {
+    if (filterSupplier && filterSupplier !== 'all' && covering.supplier !== filterSupplier) return false;
+    if (filterName && filterName !== 'all' && covering.name !== filterName) return false;
+    if (filterColor && filterColor !== 'all' && !(covering.colors || []).includes(filterColor)) return false;
+    return true;
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
