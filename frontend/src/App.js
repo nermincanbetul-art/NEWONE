@@ -2038,17 +2038,17 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
                           <div>
                             <Label className="text-xs">Covering (Opsiyonel - sqft × 2)</Label>
                             <Select 
-                              value={subPart.covering_id || ''} 
+                              value={subPart.covering_id || 'none'} 
                               onValueChange={(val) => {
                                 const cov = coverings.find(c => c.id === val);
-                                updateSubPartCovering(partIdx, subIdx, val || null, cov?.name || '');
+                                updateSubPartCovering(partIdx, subIdx, val === 'none' ? null : val, cov?.name || '');
                               }}
                             >
                               <SelectTrigger className="h-8" data-testid={`sub-part-covering-${subIdx}`}>
                                 <SelectValue placeholder="Yok" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="">Yok</SelectItem>
+                                <SelectItem value="none">Yok</SelectItem>
                                 {coverings.map(c => (
                                   <SelectItem key={c.id} value={c.id}>
                                     {c.name} (${c.unit_price}/{c.unit_type})
@@ -2069,17 +2069,17 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
                           <div>
                             <Label className="text-xs">Finish (Opsiyonel - sqft × 2)</Label>
                             <Select 
-                              value={subPart.finish_id || ''} 
+                              value={subPart.finish_id || 'none'} 
                               onValueChange={(val) => {
                                 const fin = finishes.find(f => f.id === val);
-                                updateSubPartFinish(partIdx, subIdx, val || null, fin?.name || '');
+                                updateSubPartFinish(partIdx, subIdx, val === 'none' ? null : val, fin?.name || '');
                               }}
                             >
                               <SelectTrigger className="h-8" data-testid={`sub-part-finish-${subIdx}`}>
                                 <SelectValue placeholder="Yok" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="">Yok</SelectItem>
+                                <SelectItem value="none">Yok</SelectItem>
                                 {finishes.map(f => (
                                   <SelectItem key={f.id} value={f.id}>
                                     {f.name} (${f.unit_price}/{f.unit_type})
