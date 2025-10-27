@@ -977,6 +977,11 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
             <Button size="sm" variant="outline" onClick={() => setExpanded(!expanded)} data-testid={`toggle-component-${component.id}`}>
               {expanded ? 'Daralt' : 'Genişlet'}
             </Button>
+            {onSaveAsTemplate && (
+              <Button size="sm" variant="outline" onClick={onSaveAsTemplate} data-testid={`save-template-${component.id}`}>
+                Şablon Olarak Kaydet
+              </Button>
+            )}
             <Button size="sm" variant="destructive" onClick={onDelete} data-testid={`delete-component-${component.id}`}>
               <Trash2 size={14} />
             </Button>
