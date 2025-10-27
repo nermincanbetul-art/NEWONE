@@ -2003,16 +2003,21 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
                       </div>
                     </div>
 
-                    {/* Sub Parts with Material Selection */}
-                    <div className="space-y-2 bg-neutral-50 p-3 rounded">
+                    {/* Sub Parts with Material, Covering, Finish Selection */}
+                    <div className="space-y-3 bg-neutral-50 p-3 rounded">
                       <p className="text-xs font-semibold text-neutral-700">Alt Parçalar:</p>
                       {part.sub_parts?.map((subPart, subIdx) => (
-                        <div key={subIdx} className="grid grid-cols-3 gap-2 items-center" data-testid={`sub-part-${subIdx}`}>
-                          <div className="text-xs">
-                            <p className="font-medium">{subPart.name}</p>
-                            <p className="text-neutral-500">×{subPart.quantity} = {subPart.sqft.toFixed(2)} sqft</p>
+                        <div key={subIdx} className="space-y-2 p-2 bg-white rounded border" data-testid={`sub-part-${subIdx}`}>
+                          <div className="flex justify-between items-center">
+                            <div className="text-xs">
+                              <p className="font-medium">{subPart.name}</p>
+                              <p className="text-neutral-500">×{subPart.quantity} = {subPart.sqft.toFixed(2)} sqft</p>
+                            </div>
                           </div>
-                          <div className="col-span-2">
+                          
+                          {/* Material Selection */}
+                          <div>
+                            <Label className="text-xs">Malzeme</Label>
                             <Select 
                               value={subPart.material_id} 
                               onValueChange={(val) => {
@@ -2027,6 +2032,64 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
                                 {materials.map(m => <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>)}
                               </SelectContent>
                             </Select>
+                          </div>
+
+                          {/* Covering Selection (Optional) */}
+                          <div>
+                            <Label className="text-xs">Covering (Opsiyonel - sqft × 2)</Label>
+                            <Select 
+                              value={subPart.covering_id || ''} 
+                              onValueChange={(val) => {
+                                const cov = coverings.find(c => c.id === val);
+                                updateSubPartCovering(partIdx, subIdx, val || null, cov?.name || '');
+                              }}
+                            >
+                              <SelectTrigger className="h-8" data-testid={`sub-part-covering-${subIdx}`}>
+                                <SelectValue placeholder="Yok" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="">Yok</SelectItem>
+                                {coverings.map(c => (
+                                  <SelectItem key={c.id} value={c.id}>
+                                    {c.name} (${c.unit_price}/{c.unit_type})
+                                    {(c.name.toLowerCase().includes('pvc') || c.name.toLowerCase().includes('edge')) && ' 🔵'}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            {subPart.covering_id && (
+                              <p className="text-xs text-neutral-500 mt-1">
+                                {subPart.covering_sqft.toFixed(2)} sqft
+                                {subPart.covering_edge_length_feet > 0 && ` + ${subPart.covering_edge_length_feet.toFixed(2)} ft edge`}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Finish Selection (Optional) */}
+                          <div>
+                            <Label className="text-xs">Finish (Opsiyonel - sqft × 2)</Label>
+                            <Select 
+                              value={subPart.finish_id || ''} 
+                              onValueChange={(val) => {
+                                const fin = finishes.find(f => f.id === val);
+                                updateSubPartFinish(partIdx, subIdx, val || null, fin?.name || '');
+                              }}
+                            >
+                              <SelectTrigger className="h-8" data-testid={`sub-part-finish-${subIdx}`}>
+                                <SelectValue placeholder="Yok" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="">Yok</SelectItem>
+                                {finishes.map(f => (
+                                  <SelectItem key={f.id} value={f.id}>
+                                    {f.name} (${f.unit_price}/{f.unit_type})
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            {subPart.finish_id && (
+                              <p className="text-xs text-neutral-500 mt-1">{subPart.finish_sqft.toFixed(2)} sqft</p>
+                            )}
                           </div>
                         </div>
                       ))}
