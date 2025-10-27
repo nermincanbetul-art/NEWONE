@@ -1701,39 +1701,9 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
   const handleCalculatePart = () => {
     const subParts = calculateSubParts(partFormData.part_category, partFormData.dimensions);
     
-    // Calculate total sqft for the part (for coverings and finishes)
-    const totalSqft = subParts.reduce((sum, sp) => sum + sp.sqft, 0);
-    
-    // Process coverings - calculate sqft (×2) and edge length if PVC Edge
-    const processedCoverings = partFormData.coverings.map(cov => {
-      const covering_sqft = totalSqft * 2;  // Always × 2
-      let edge_length = 0;
-      
-      // If covering name contains "PVC" or "Edge", calculate edge length
-      if (cov.covering_name && (cov.covering_name.toLowerCase().includes('pvc') || cov.covering_name.toLowerCase().includes('edge'))) {
-        edge_length = calculatePVCEdge(partFormData.part_category, partFormData.dimensions);
-      }
-      
-      return {
-        covering_id: cov.covering_id,
-        covering_name: cov.covering_name,
-        sqft: covering_sqft,
-        edge_length_feet: edge_length
-      };
-    });
-    
-    // Process finishes - calculate sqft (×2)
-    const processedFinishes = partFormData.finishes.map(fin => ({
-      finish_id: fin.finish_id,
-      finish_name: fin.finish_name,
-      sqft: totalSqft * 2  // Always × 2
-    }));
-    
     const newPart = {
       ...partFormData,
       sub_parts: subParts,
-      coverings: processedCoverings,
-      finishes: processedFinishes,
       paint_sqft: partFormData.has_paint && partFormData.part_category === 'door' 
         ? ((partFormData.dimensions.height * partFormData.dimensions.width) / 144) * 2 
         : 0
@@ -1742,11 +1712,18 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
     if (editingPartIndex !== null) {
       // Update existing part
       const newParts = [...parts];
-      // Keep existing material selections from sub_parts
+      // Keep existing material, covering, finish selections from sub_parts
       newPart.sub_parts = newPart.sub_parts.map((sp, idx) => ({
         ...sp,
         material_id: parts[editingPartIndex].sub_parts[idx]?.material_id || sp.material_id,
-        material_name: parts[editingPartIndex].sub_parts[idx]?.material_name || sp.material_name
+        material_name: parts[editingPartIndex].sub_parts[idx]?.material_name || sp.material_name,
+        covering_id: parts[editingPartIndex].sub_parts[idx]?.covering_id || null,
+        covering_name: parts[editingPartIndex].sub_parts[idx]?.covering_name || null,
+        covering_sqft: parts[editingPartIndex].sub_parts[idx]?.covering_sqft || 0,
+        covering_edge_length_feet: parts[editingPartIndex].sub_parts[idx]?.covering_edge_length_feet || 0,
+        finish_id: parts[editingPartIndex].sub_parts[idx]?.finish_id || null,
+        finish_name: parts[editingPartIndex].sub_parts[idx]?.finish_name || null,
+        finish_sqft: parts[editingPartIndex].sub_parts[idx]?.finish_sqft || 0
       }));
       newParts[editingPartIndex] = newPart;
       onUpdate({ parts: newParts });
@@ -1764,9 +1741,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
       dimensions: { height: 0, width: 0, depth: 0 },
       has_paint: false,
       paint_material_id: null,
-      sub_parts: [],
-      coverings: [],
-      finishes: []
+      sub_parts: []
     });
   };
 
@@ -1777,9 +1752,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
       dimensions: part.dimensions,
       has_paint: part.has_paint || false,
       paint_material_id: part.paint_material_id,
-      sub_parts: part.sub_parts,
-      coverings: part.coverings || [],
-      finishes: part.finishes || []
+      sub_parts: part.sub_parts
     });
     setEditingPartIndex(partIdx);
     setPartFormOpen(true);
