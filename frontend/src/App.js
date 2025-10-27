@@ -1327,32 +1327,34 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
 
   return (
     <Card className="bg-neutral-50" data-testid={`component-card-${component.id}`}>
-      <CardHeader>
-        <div className="flex justify-between items-center">
-          <Input
-            value={component.name}
-            onChange={(e) => onUpdate({ name: e.target.value })}
-            className="font-semibold"
-            data-testid={`component-name-${component.id}`}
-          />
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => setExpanded(!expanded)} data-testid={`toggle-component-${component.id}`}>
-              {expanded ? 'Daralt' : 'Genişlet'}
-            </Button>
-            {onSaveAsTemplate && (
-              <Button size="sm" variant="outline" onClick={onSaveAsTemplate} data-testid={`save-template-${component.id}`}>
-                Şablon Olarak Kaydet
+      {!forceExpanded && (
+        <CardHeader>
+          <div className="flex justify-between items-center">
+            <Input
+              value={component.name}
+              onChange={(e) => onUpdate({ name: e.target.value })}
+              className="font-semibold"
+              data-testid={`component-name-${component.id}`}
+            />
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => setExpanded(!expanded)} data-testid={`toggle-component-${component.id}`}>
+                {expanded ? 'Daralt' : 'Genişlet'}
               </Button>
-            )}
-            {!hideDelete && (
-              <Button size="sm" variant="destructive" onClick={onDelete} data-testid={`delete-component-${component.id}`}>
-                <Trash2 size={14} />
-              </Button>
-            )}
+              {onSaveAsTemplate && (
+                <Button size="sm" variant="outline" onClick={onSaveAsTemplate} data-testid={`save-template-${component.id}`}>
+                  Şablon Olarak Kaydet
+                </Button>
+              )}
+              {!hideDelete && (
+                <Button size="sm" variant="destructive" onClick={onDelete} data-testid={`delete-component-${component.id}`}>
+                  <Trash2 size={14} />
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      </CardHeader>
-      {expanded && (
+        </CardHeader>
+      )}
+      {(expanded || forceExpanded) && (
         <CardContent className="space-y-4">
           <Tabs defaultValue="parts">
             <TabsList>
