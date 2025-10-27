@@ -183,8 +183,9 @@ const MaterialsPage = () => {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
-    name: '', type: 'MDF', brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
+    name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
   });
+  const [colorInput, setColorInput] = useState('');
 
   useEffect(() => {
     loadMaterials();
