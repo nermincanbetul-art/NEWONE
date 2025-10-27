@@ -355,6 +355,19 @@ const MaterialsPage = () => {
                   </SelectContent>
                 </Select>
               </div>
+              {formData.unit_type === 'sheet' && (
+                <div>
+                  <Label>Sheet Boyutu (sqft) - örn: 4'x8' = 32 sqft</Label>
+                  <Input 
+                    type="number" 
+                    step="0.01" 
+                    value={formData.sheet_size} 
+                    onChange={(e) => setFormData({...formData, sheet_size: e.target.value})} 
+                    placeholder="32" 
+                  />
+                  <p className="text-xs text-neutral-500 mt-1">Bir sheet'in kaç sqft olduğunu girin</p>
+                </div>
+              )}
               <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="material-submit-btn">
                 {editingId ? 'Güncelle' : 'Kaydet'}
               </Button>
