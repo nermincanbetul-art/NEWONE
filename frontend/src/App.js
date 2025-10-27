@@ -1534,7 +1534,7 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
                                 <SelectValue placeholder="PVC Edge malzemesi seçin" />
                               </SelectTrigger>
                               <SelectContent>
-                                {materials.filter(m => m.type === 'PVC' || m.unit_type === 'feet').map(m => 
+                                {materials.filter(m => m.unit_type === 'feet' || m.name.toLowerCase().includes('pvc') || m.name.toLowerCase().includes('edge')).map(m => 
                                   <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>
                                 )}
                               </SelectContent>
