@@ -1324,16 +1324,40 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
                       )}
                     </div>
 
-                    {partFormData.part_category === 'countertop' && (
-                      <div>
-                        <Label className="text-xs">PVC Edge Uzunluğu (ft)</Label>
-                        <Input 
-                          type="number" 
-                          step="0.1" 
-                          value={partFormData.pvc_edge_length} 
-                          onChange={(e) => setPartFormData({...partFormData, pvc_edge_length: parseFloat(e.target.value) || 0})}
-                          placeholder="Otomatik: (2W + 2D) / 12"
-                        />
+                    {/* PVC Edge Checkbox - NOT for Countertop */}
+                    {partFormData.part_category !== 'countertop' && (
+                      <div className="bg-amber-50 p-3 rounded space-y-2">
+                        <div className="flex items-center gap-2">
+                          <input 
+                            type="checkbox" 
+                            id="pvc-edge-checkbox"
+                            checked={partFormData.has_pvc_edge}
+                            onChange={(e) => setPartFormData({...partFormData, has_pvc_edge: e.target.checked})}
+                            className="w-4 h-4"
+                            data-testid="pvc-edge-checkbox"
+                          />
+                          <Label htmlFor="pvc-edge-checkbox" className="text-sm">PVC Edge Ekle (Otomatik Hesapla)</Label>
+                        </div>
+                        {partFormData.has_pvc_edge && (
+                          <div className="space-y-2">
+                            <p className="text-xs text-neutral-600">
+                              Tahmini Uzunluk: {calculatePVCEdge(partFormData.part_category, partFormData.dimensions).toFixed(2)} ft
+                            </p>
+                            <Select 
+                              value={partFormData.pvc_material_id || ''} 
+                              onValueChange={(val) => setPartFormData({...partFormData, pvc_material_id: val})}
+                            >
+                              <SelectTrigger className="h-8" data-testid="pvc-material-select">
+                                <SelectValue placeholder="PVC Edge malzemesi seçin" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {materials.filter(m => m.type === 'PVC' || m.unit_type === 'feet').map(m => 
+                                  <SelectItem key={m.id} value={m.id}>{m.name} (${m.unit_price}/{m.unit_type})</SelectItem>
+                                )}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
                       </div>
                     )}
 
