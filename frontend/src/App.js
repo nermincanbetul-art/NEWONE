@@ -181,6 +181,7 @@ const Dashboard = () => {
 const MaterialsPage = () => {
   const [materials, setMaterials] = useState([]);
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
     name: '', type: 'MDF', brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
   });
@@ -201,17 +202,41 @@ const MaterialsPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/materials`, {
-        ...formData,
-        unit_price: parseFloat(formData.unit_price)
-      });
-      toast.success('Malzeme eklendi');
+      if (editingId) {
+        // Update existing
+        await axios.put(`${API}/materials/${editingId}`, {
+          ...formData,
+          unit_price: parseFloat(formData.unit_price)
+        });
+        toast.success('Malzeme güncellendi');
+      } else {
+        // Create new
+        await axios.post(`${API}/materials`, {
+          ...formData,
+          unit_price: parseFloat(formData.unit_price)
+        });
+        toast.success('Malzeme eklendi');
+      }
       setOpen(false);
+      setEditingId(null);
       setFormData({ name: '', type: 'MDF', brand: '', supplier: '', unit_price: '', unit_type: 'sqft' });
       loadMaterials();
     } catch (error) {
-      toast.error('Malzeme eklenemedi');
+      toast.error(editingId ? 'Malzeme güncellenemedi' : 'Malzeme eklenemedi');
     }
+  };
+
+  const handleEdit = (material) => {
+    setEditingId(material.id);
+    setFormData({
+      name: material.name,
+      type: material.type,
+      brand: material.brand,
+      supplier: material.supplier,
+      unit_price: material.unit_price.toString(),
+      unit_type: material.unit_type
+    });
+    setOpen(true);
   };
 
   const handleDelete = async (id) => {
