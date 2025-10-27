@@ -2256,6 +2256,8 @@ const ComponentTemplatesPage = () => {
   const [templates, setTemplates] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [hardware, setHardware] = useState([]);
+  const [coverings, setCoverings] = useState([]);
+  const [finishes, setFinishes] = useState([]);
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
@@ -2265,6 +2267,8 @@ const ComponentTemplatesPage = () => {
     loadTemplates();
     loadMaterials();
     loadHardware();
+    loadCoverings();
+    loadFinishes();
   }, []);
 
   const loadTemplates = async () => {
@@ -2291,6 +2295,24 @@ const ComponentTemplatesPage = () => {
       setHardware(response.data);
     } catch (error) {
       console.error('Hardware load error');
+    }
+  };
+
+  const loadCoverings = async () => {
+    try {
+      const response = await axios.get(`${API}/coverings`);
+      setCoverings(response.data);
+    } catch (error) {
+      console.error('Coverings load error');
+    }
+  };
+
+  const loadFinishes = async () => {
+    try {
+      const response = await axios.get(`${API}/finishes`);
+      setFinishes(response.data);
+    } catch (error) {
+      console.error('Finishes load error');
     }
   };
 
