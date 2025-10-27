@@ -2069,9 +2069,9 @@ const ProjectDetailPage = () => {
 
   if (!project) return <div>Yükleniyor...</div>;
 
-  // Calculate material usage summary
+  // Calculate material usage summary with waste and sheet calculation
   const calculateMaterialUsage = () => {
-    const substrates = {}; // material_id: { name, unit, total }
+    const substrates = {}; // material_id: { name, unit, total, sheet_size }
     const coveringsUsage = {}; // covering_id: { name, unit, sqft, feet }
     const finishesUsage = {}; // finish_id: { name, unit, total }
     const hardwareUsage = {}; // hardware_id: { name, unit, total }
@@ -2084,7 +2084,12 @@ const ProjectDetailPage = () => {
             const material = materials.find(m => m.id === subPart.material_id);
             if (material) {
               if (!substrates[material.id]) {
-                substrates[material.id] = { name: material.name, unit: material.unit_type, total: 0 };
+                substrates[material.id] = { 
+                  name: material.name, 
+                  unit: material.unit_type, 
+                  total: 0,
+                  sheet_size: material.sheet_size || null
+                };
               }
               substrates[material.id].total += subPart.sqft * workItem.quantity;
             }
@@ -2141,6 +2146,16 @@ const ProjectDetailPage = () => {
           }
         });
       });
+    });
+    
+    // Add 10% waste to substrates and calculate sheets
+    Object.keys(substrates).forEach(id => {
+      const item = substrates[id];
+      item.totalWithWaste = item.total * 1.1; // %10 fire
+      
+      if (item.unit === 'sheet' && item.sheet_size) {
+        item.sheetsNeeded = Math.ceil(item.totalWithWaste / item.sheet_size);
+      }
     });
     
     return { substrates, coveringsUsage, finishesUsage, hardwareUsage };
