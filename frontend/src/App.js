@@ -2460,6 +2460,8 @@ const ComponentTemplatesPage = () => {
               template={editingTemplate}
               materials={materials}
               hardware={hardware}
+              coverings={coverings}
+              finishes={finishes}
               onUpdate={setEditingTemplate}
               onSave={handleSaveEdit}
             />
