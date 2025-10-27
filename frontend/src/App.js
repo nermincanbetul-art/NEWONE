@@ -1029,6 +1029,11 @@ const HardwarePage = () => {
     name: '', colors: [], brand: '', unit_type: 'adet', unit_price: '', supplier: ''
   });
   const [colorInput, setColorInput] = useState('');
+  
+  // Filters
+  const [filterSupplier, setFilterSupplier] = useState('');
+  const [filterName, setFilterName] = useState('');
+  const [filterColor, setFilterColor] = useState('');
 
   useEffect(() => {
     loadHardware();
@@ -1042,6 +1047,19 @@ const HardwarePage = () => {
       toast.error('Donanımlar yüklenemedi');
     }
   };
+  
+  // Get unique values for filters
+  const uniqueSuppliers = [...new Set(hardware.map(h => h.supplier))];
+  const uniqueNames = [...new Set(hardware.map(h => h.name))];
+  const uniqueColors = [...new Set(hardware.flatMap(h => h.colors || []))];
+  
+  // Filter hardware
+  const filteredHardware = hardware.filter(hw => {
+    if (filterSupplier && filterSupplier !== 'all' && hw.supplier !== filterSupplier) return false;
+    if (filterName && filterName !== 'all' && hw.name !== filterName) return false;
+    if (filterColor && filterColor !== 'all' && !(hw.colors || []).includes(filterColor)) return false;
+    return true;
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
