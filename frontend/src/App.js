@@ -680,22 +680,25 @@ const ProjectDetailPage = () => {
 
     project?.work_items?.forEach(workItem => {
       workItem.components.forEach(component => {
-        component.parts.forEach(part => {
-          const sqft = (part.width * part.height / 144) * part.quantity;
-          totalSqft += sqft * workItem.quantity;
+        component.parts?.forEach(part => {
+          // Calculate sub parts total sqft and cost
+          part.sub_parts?.forEach(subPart => {
+            totalSqft += subPart.sqft * workItem.quantity;
+            const material = materials.find(m => m.id === subPart.material_id);
+            if (material) {
+              totalCost += subPart.sqft * material.unit_price * workItem.quantity;
+            }
+          });
 
-          const material = materials.find(m => m.id === part.material_id);
-          if (material) {
-            totalCost += sqft * material.unit_price * workItem.quantity;
-          }
-
-          if (part.second_material_id) {
-            const secondMat = materials.find(m => m.id === part.second_material_id);
-            if (secondMat) {
-              totalCost += sqft * secondMat.unit_price * workItem.quantity;
+          // Paint cost
+          if (part.has_paint && part.paint_material_id) {
+            const paintMat = materials.find(m => m.id === part.paint_material_id);
+            if (paintMat) {
+              totalCost += part.paint_sqft * paintMat.unit_price * workItem.quantity;
             }
           }
 
+          // PVC Edge cost
           if (part.pvc_edge_length > 0 && part.pvc_material_id) {
             const pvcMat = materials.find(m => m.id === part.pvc_material_id);
             if (pvcMat) {
@@ -704,10 +707,10 @@ const ProjectDetailPage = () => {
           }
         });
 
-        component.hardware_list.forEach(hw => {
+        component.hardware_list?.forEach(hw => {
           const hardwareItem = hardware.find(h => h.id === hw.hardware_id);
           if (hardwareItem) {
-            const multiplier = component.parts.filter(p => p.part_type === hw.multiplier_field).reduce((sum, p) => sum + p.quantity, 0);
+            const multiplier = component.parts?.filter(p => p.part_category === hw.multiplier_field).length || 1;
             totalCost += hardwareItem.unit_price * hw.quantity_per_unit * multiplier * workItem.quantity;
           }
         });
