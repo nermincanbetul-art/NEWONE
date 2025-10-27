@@ -698,8 +698,8 @@ const ProjectDetailPage = () => {
             }
           }
 
-          // PVC Edge cost
-          if (part.pvc_edge_length > 0 && part.pvc_material_id) {
+          // PVC Edge cost (only if enabled)
+          if (part.has_pvc_edge && part.pvc_edge_length > 0 && part.pvc_material_id) {
             const pvcMat = materials.find(m => m.id === part.pvc_material_id);
             if (pvcMat) {
               totalCost += part.pvc_edge_length * pvcMat.unit_price * workItem.quantity;
