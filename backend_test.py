@@ -7,11 +7,12 @@ Tests all CRUD operations for component templates with comprehensive scenarios
 import requests
 import json
 import uuid
+import os
 from datetime import datetime
 import sys
 
 # Backend URL from environment
-BACKEND_URL = "https://kitchen-planner-13.preview.emergentagent.com/api"
+BACKEND_URL = os.environ.get('BACKEND_URL', 'http://localhost:8001/api')
 
 class ComponentTemplateAPITester:
     def __init__(self):
