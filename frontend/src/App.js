@@ -979,26 +979,151 @@ const ProjectDetailPage = () => {
 // Component Editor
 const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate, onDelete, onSaveAsTemplate }) => {
   const [expanded, setExpanded] = useState(false);
+  const [partFormOpen, setPartFormOpen] = useState(false);
+  const [partFormData, setPartFormData] = useState({
+    part_category: 'box',
+    dimensions: { height: 0, width: 0, depth: 0 },
+    has_paint: false,
+    paint_material_id: null,
+    sub_parts: [],
+    pvc_edge_length: 0
+  });
 
-  const addPart = () => {
-    const newPart = {
-      part_type: 'door',
-      quantity: 1,
-      width: 0,
-      height: 0,
-      material_id: materials[0]?.id || '',
-      material_name: materials[0]?.name || '',
-      second_material_id: null,
-      second_material_name: null,
-      pvc_edge_length: 0,
-      pvc_material_id: null
-    };
-    onUpdate({ parts: [...component.parts, newPart] });
+  const calculateSubParts = (category, dimensions) => {
+    const { height, width, depth } = dimensions;
+    const subParts = [];
+
+    if (category === 'box') {
+      // Side Panels ×2
+      subParts.push({
+        name: 'Side Panel',
+        quantity: 2,
+        sqft: ((height * depth) / 144) * 2,
+        material_id: '',
+        material_name: ''
+      });
+      // Back Panel ×1
+      subParts.push({
+        name: 'Back Panel',
+        quantity: 1,
+        sqft: (height * width) / 144,
+        material_id: '',
+        material_name: ''
+      });
+      // Bottom Panel ×1
+      subParts.push({
+        name: 'Bottom Panel',
+        quantity: 1,
+        sqft: (width * depth) / 144,
+        material_id: '',
+        material_name: ''
+      });
+    } else if (category === 'door') {
+      // Front Face ×1
+      subParts.push({
+        name: 'Front Face',
+        quantity: 1,
+        sqft: (height * width) / 144,
+        material_id: '',
+        material_name: ''
+      });
+    } else if (category === 'drawer') {
+      // Front ×1
+      subParts.push({
+        name: 'Drawer Front',
+        quantity: 1,
+        sqft: (height * width) / 144,
+        material_id: '',
+        material_name: ''
+      });
+      // Side ×2
+      subParts.push({
+        name: 'Drawer Side',
+        quantity: 2,
+        sqft: ((height * depth) / 144) * 2,
+        material_id: '',
+        material_name: ''
+      });
+      // Bottom ×1
+      subParts.push({
+        name: 'Drawer Bottom',
+        quantity: 1,
+        sqft: (width * depth) / 144,
+        material_id: '',
+        material_name: ''
+      });
+      // Back ×1
+      subParts.push({
+        name: 'Drawer Back',
+        quantity: 1,
+        sqft: (height * width) / 144,
+        material_id: '',
+        material_name: ''
+      });
+    } else if (category === 'shelf') {
+      // Shelf ×1
+      subParts.push({
+        name: 'Shelf',
+        quantity: 1,
+        sqft: (width * depth) / 144,
+        material_id: '',
+        material_name: ''
+      });
+    } else if (category === 'countertop') {
+      // Top Surface ×1
+      subParts.push({
+        name: 'Top Surface',
+        quantity: 1,
+        sqft: (width * depth) / 144,
+        material_id: '',
+        material_name: ''
+      });
+    }
+
+    return subParts;
   };
 
-  const updatePart = (index, updates) => {
+  const handleCalculatePart = () => {
+    const subParts = calculateSubParts(partFormData.part_category, partFormData.dimensions);
+    const newPart = {
+      ...partFormData,
+      sub_parts: subParts,
+      paint_sqft: partFormData.has_paint && partFormData.part_category === 'door' 
+        ? ((partFormData.dimensions.height * partFormData.dimensions.width) / 144) * 2 
+        : 0
+    };
+    
+    onUpdate({ parts: [...(component.parts || []), newPart] });
+    setPartFormOpen(false);
+    setPartFormData({
+      part_category: 'box',
+      dimensions: { height: 0, width: 0, depth: 0 },
+      has_paint: false,
+      paint_material_id: null,
+      sub_parts: [],
+      pvc_edge_length: 0
+    });
+    toast.success('Parça eklendi');
+  };
+
+  const updateSubPartMaterial = (partIdx, subPartIdx, materialId, materialName) => {
     const newParts = [...component.parts];
-    newParts[index] = { ...newParts[index], ...updates };
+    newParts[partIdx].sub_parts[subPartIdx] = {
+      ...newParts[partIdx].sub_parts[subPartIdx],
+      material_id: materialId,
+      material_name: materialName
+    };
+    onUpdate({ parts: newParts });
+  };
+
+  const updatePartPaint = (partIdx, field, value) => {
+    const newParts = [...component.parts];
+    newParts[partIdx] = { ...newParts[partIdx], [field]: value };
+    if (field === 'has_paint') {
+      newParts[partIdx].paint_sqft = value 
+        ? ((newParts[partIdx].dimensions.height * newParts[partIdx].dimensions.width) / 144) * 2 
+        : 0;
+    }
     onUpdate({ parts: newParts });
   };
 
