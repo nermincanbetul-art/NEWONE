@@ -2520,6 +2520,8 @@ const TemplateEditorForm = ({ template, materials, hardware, coverings, finishes
         component={template}
         materials={materials}
         hardware={hardware}
+        coverings={coverings}
+        finishes={finishes}
         onUpdate={updateTemplate}
         onDelete={() => {}}
         hideDelete={true}
