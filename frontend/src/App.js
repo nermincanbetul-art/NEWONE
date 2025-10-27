@@ -254,7 +254,8 @@ const MaterialsPage = () => {
       brand: material.brand,
       supplier: material.supplier,
       unit_price: material.unit_price.toString(),
-      unit_type: material.unit_type
+      unit_type: material.unit_type,
+      sheet_size: material.sheet_size ? material.sheet_size.toString() : ''
     });
     setOpen(true);
   };
