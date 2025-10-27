@@ -1068,6 +1068,19 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
     pvc_edge_length: 0
   });
 
+  // Initialize parts and hardware_list if undefined
+  if (!component.parts) component.parts = [];
+  if (!component.hardware_list) component.hardware_list = [];
+    part_category: 'box',
+    dimensions: { height: 0, width: 0, depth: 0 },
+    has_paint: false,
+    paint_material_id: null,
+    has_pvc_edge: false,
+    pvc_material_id: null,
+    sub_parts: [],
+    pvc_edge_length: 0
+  });
+
   const calculatePVCEdge = (category, dimensions) => {
     const { height, width, depth } = dimensions;
     let pvcLength = 0;
