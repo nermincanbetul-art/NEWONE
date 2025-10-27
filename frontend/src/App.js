@@ -425,7 +425,8 @@ const HardwarePage = () => {
       }
       setOpen(false);
       setEditingId(null);
-      setFormData({ name: '', brand: '', unit_type: 'adet', unit_price: '', supplier: '' });
+      setFormData({ name: '', colors: [], brand: '', unit_type: 'adet', unit_price: '', supplier: '' });
+      setColorInput('');
       loadHardware();
     } catch (error) {
       toast.error(editingId ? 'Donanım güncellenemedi' : 'Donanım eklenemedi');
@@ -436,12 +437,24 @@ const HardwarePage = () => {
     setEditingId(hw.id);
     setFormData({
       name: hw.name,
+      colors: hw.colors || [],
       brand: hw.brand,
       unit_type: hw.unit_type,
       unit_price: hw.unit_price.toString(),
       supplier: hw.supplier
     });
     setOpen(true);
+  };
+
+  const addColor = () => {
+    if (colorInput.trim()) {
+      setFormData({...formData, colors: [...formData.colors, colorInput.trim()]});
+      setColorInput('');
+    }
+  };
+
+  const removeColor = (index) => {
+    setFormData({...formData, colors: formData.colors.filter((_, i) => i !== index)});
   };
 
   const handleDelete = async (id) => {
