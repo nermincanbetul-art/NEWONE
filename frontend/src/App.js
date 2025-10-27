@@ -2252,58 +2252,80 @@ const ProjectDetailPage = () => {
         </CardContent>
       </Card>
 
-      {/* Detailed Cost Breakdown Table */}
+      {/* Material Usage Summary */}
       <Card className="bg-white">
         <CardHeader>
-          <CardTitle className="text-neutral-800">Detaylı Maliyet Dökümü</CardTitle>
+          <CardTitle className="text-neutral-800">Malzeme Kullanımı</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-neutral-100">
-                <tr>
-                  <th className="p-2 text-left">İş Kalemi</th>
-                  <th className="p-2 text-center">Adet</th>
-                  <th className="p-2 text-right">Malzeme</th>
-                  <th className="p-2 text-right">Coverings</th>
-                  <th className="p-2 text-right">Finishes</th>
-                  <th className="p-2 text-right">Donanım</th>
-                  <th className="p-2 text-center">Üretim Saat</th>
-                  <th className="p-2 text-right">Üretim $</th>
-                  <th className="p-2 text-center">Montaj Saat</th>
-                  <th className="p-2 text-right">Montaj $</th>
-                </tr>
-              </thead>
-              <tbody>
-                {breakdown.map((item, idx) => (
-                  <tr key={idx} className="border-b hover:bg-neutral-50">
-                    <td className="p-2 font-medium">{item.name}</td>
-                    <td className="p-2 text-center">{item.quantity}</td>
-                    <td className="p-2 text-right">${item.materialCost.toFixed(2)}</td>
-                    <td className="p-2 text-right">${item.coveringsCost.toFixed(2)}</td>
-                    <td className="p-2 text-right">${item.finishesCost.toFixed(2)}</td>
-                    <td className="p-2 text-right">${item.hardwareCost.toFixed(2)}</td>
-                    <td className="p-2 text-center">{item.productionTime.toFixed(1)}h</td>
-                    <td className="p-2 text-right">${item.productionCost.toFixed(2)}</td>
-                    <td className="p-2 text-center">{item.assemblyTime.toFixed(1)}h</td>
-                    <td className="p-2 text-right">${item.assemblyCost.toFixed(2)}</td>
-                  </tr>
+          <div className="space-y-6">
+            {/* Substrates */}
+            <div>
+              <h3 className="font-semibold text-lg mb-3 text-blue-900">Substrate (Malzemeler)</h3>
+              <div className="space-y-2">
+                {Object.values(materialUsage.substrates).map((item, idx) => (
+                  <div key={idx} className="flex justify-between items-center p-2 bg-blue-50 rounded">
+                    <span className="font-medium">{item.name}</span>
+                    <span className="text-neutral-700">{item.total.toFixed(2)} {item.unit}</span>
+                  </div>
                 ))}
-              </tbody>
-              <tfoot className="bg-amber-100 font-bold">
-                <tr>
-                  <td className="p-2" colSpan="2">TOPLAM</td>
-                  <td className="p-2 text-right">${totalMaterialCost.toFixed(2)}</td>
-                  <td className="p-2 text-right">${totalCoveringsCost.toFixed(2)}</td>
-                  <td className="p-2 text-right">${totalFinishesCost.toFixed(2)}</td>
-                  <td className="p-2 text-right">${totalHardwareCost.toFixed(2)}</td>
-                  <td className="p-2 text-center">{totalProductionTime.toFixed(1)}h</td>
-                  <td className="p-2 text-right">${totalProductionCost.toFixed(2)}</td>
-                  <td className="p-2 text-center">{totalAssemblyTime.toFixed(1)}h</td>
-                  <td className="p-2 text-right">${totalAssemblyCost.toFixed(2)}</td>
-                </tr>
-              </tfoot>
-            </table>
+                {Object.keys(materialUsage.substrates).length === 0 && (
+                  <p className="text-neutral-500 text-sm">Henüz malzeme eklenmemiş</p>
+                )}
+              </div>
+            </div>
+            
+            {/* Coverings */}
+            <div>
+              <h3 className="font-semibold text-lg mb-3 text-teal-900">Coverings</h3>
+              <div className="space-y-2">
+                {Object.values(materialUsage.coveringsUsage).map((item, idx) => (
+                  <div key={idx} className="flex justify-between items-center p-2 bg-teal-50 rounded">
+                    <span className="font-medium">{item.name}</span>
+                    <span className="text-neutral-700">
+                      {item.sqft > 0 && `${item.sqft.toFixed(2)} sqft`}
+                      {item.sqft > 0 && item.feet > 0 && ' + '}
+                      {item.feet > 0 && `${item.feet.toFixed(2)} feet`}
+                    </span>
+                  </div>
+                ))}
+                {Object.keys(materialUsage.coveringsUsage).length === 0 && (
+                  <p className="text-neutral-500 text-sm">Henüz covering eklenmemiş</p>
+                )}
+              </div>
+            </div>
+            
+            {/* Finishes */}
+            <div>
+              <h3 className="font-semibold text-lg mb-3 text-indigo-900">Finishes</h3>
+              <div className="space-y-2">
+                {Object.values(materialUsage.finishesUsage).map((item, idx) => (
+                  <div key={idx} className="flex justify-between items-center p-2 bg-indigo-50 rounded">
+                    <span className="font-medium">{item.name}</span>
+                    <span className="text-neutral-700">{item.total.toFixed(2)} {item.unit}</span>
+                  </div>
+                ))}
+                {Object.keys(materialUsage.finishesUsage).length === 0 && (
+                  <p className="text-neutral-500 text-sm">Henüz finish eklenmemiş</p>
+                )}
+              </div>
+            </div>
+            
+            {/* Hardware */}
+            <div>
+              <h3 className="font-semibold text-lg mb-3 text-orange-900">Donanımlar (Hardware)</h3>
+              <div className="space-y-2">
+                {Object.values(materialUsage.hardwareUsage).map((item, idx) => (
+                  <div key={idx} className="flex justify-between items-center p-2 bg-orange-50 rounded">
+                    <span className="font-medium">{item.name}</span>
+                    <span className="text-neutral-700">{item.total.toFixed(0)} {item.unit}</span>
+                  </div>
+                ))}
+                {Object.keys(materialUsage.hardwareUsage).length === 0 && (
+                  <p className="text-neutral-500 text-sm">Henüz donanım eklenmemiş</p>
+                )}
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
