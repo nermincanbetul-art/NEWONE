@@ -852,9 +852,31 @@ const ProjectDetailPage = () => {
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="font-semibold">Bileşenler</h3>
-                  <Button size="sm" onClick={() => addComponent(workItem.id)} data-testid={`add-component-${workItem.id}`}>
-                    <Plus size={14} className="mr-1" /> Bileşen Ekle
-                  </Button>
+                  <div className="flex gap-2">
+                    <AddFromLibraryButton workItemId={workItem.id} onAdd={(template) => {
+                      const newComponent = {
+                        id: `comp-${Date.now()}`,
+                        name: template.name,
+                        parts: template.parts,
+                        hardware_list: template.hardware_list,
+                        production_hours: template.production_hours,
+                        assembly_hours: template.assembly_hours,
+                        created_at: new Date().toISOString()
+                      };
+                      const updated = {
+                        ...project,
+                        work_items: project.work_items.map(wi => 
+                          wi.id === workItem.id 
+                            ? { ...wi, components: [...wi.components, newComponent] }
+                            : wi
+                        )
+                      };
+                      saveProject(updated);
+                    }} />
+                    <Button size="sm" onClick={() => addComponent(workItem.id)} data-testid={`add-component-${workItem.id}`}>
+                      <Plus size={14} className="mr-1" /> Yeni Bileşen
+                    </Button>
+                  </div>
                 </div>
 
                 {workItem.components?.map((component) => (
@@ -866,6 +888,20 @@ const ProjectDetailPage = () => {
                     hardware={hardware}
                     onUpdate={(updates) => updateComponent(workItem.id, component.id, updates)}
                     onDelete={() => deleteComponent(workItem.id, component.id)}
+                    onSaveAsTemplate={() => {
+                      const templateData = {
+                        name: component.name,
+                        description: `${component.name} şablonu`,
+                        category: 'Cabinet',
+                        parts: component.parts,
+                        hardware_list: component.hardware_list,
+                        production_hours: component.production_hours,
+                        assembly_hours: component.assembly_hours
+                      };
+                      axios.post(`${API}/component-templates`, templateData)
+                        .then(() => toast.success('Şablon olarak kaydedildi'))
+                        .catch(() => toast.error('Şablon kaydedilemedi'));
+                    }}
                   />
                 ))}
               </div>
