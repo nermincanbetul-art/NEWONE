@@ -265,7 +265,7 @@ const MaterialsPage = () => {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Yeni Malzeme Ekle</DialogTitle>
+              <DialogTitle>{editingId ? 'Malzeme Düzenle' : 'Yeni Malzeme Ekle'}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -283,6 +283,8 @@ const MaterialsPage = () => {
                     <SelectItem value="Melamin">Melamin</SelectItem>
                     <SelectItem value="Plywood">Plywood</SelectItem>
                     <SelectItem value="PVC">PVC</SelectItem>
+                    <SelectItem value="Boya">Boya</SelectItem>
+                    <SelectItem value="Laminat">Laminat</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -312,7 +314,9 @@ const MaterialsPage = () => {
                   </SelectContent>
                 </Select>
               </div>
-              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="material-submit-btn">Kaydet</Button>
+              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="material-submit-btn">
+                {editingId ? 'Güncelle' : 'Kaydet'}
+              </Button>
             </form>
           </DialogContent>
         </Dialog>
