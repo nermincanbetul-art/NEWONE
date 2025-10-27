@@ -1305,13 +1305,13 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   const handleSaveHardware = () => {
     if (editingHardwareIndex !== null) {
       // Update existing
-      const newHw = [...component.hardware_list];
+      const newHw = [...hardwareList];
       newHw[editingHardwareIndex] = hardwareFormData;
       onUpdate({ hardware_list: newHw });
       toast.success('Donanım güncellendi');
     } else {
       // Add new
-      onUpdate({ hardware_list: [...(component.hardware_list || []), hardwareFormData] });
+      onUpdate({ hardware_list: [...hardwareList, hardwareFormData] });
       toast.success('Donanım eklendi');
     }
     setHardwareFormOpen(false);
@@ -1319,19 +1319,19 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   };
 
   const handleEditHardware = (hwIdx) => {
-    setHardwareFormData(component.hardware_list[hwIdx]);
+    setHardwareFormData(hardwareList[hwIdx]);
     setEditingHardwareIndex(hwIdx);
     setHardwareFormOpen(true);
   };
 
   const updateHardware = (index, updates) => {
-    const newHw = [...component.hardware_list];
+    const newHw = [...hardwareList];
     newHw[index] = { ...newHw[index], ...updates };
     onUpdate({ hardware_list: newHw });
   };
 
   const deleteHardware = (index) => {
-    onUpdate({ hardware_list: component.hardware_list.filter((_, i) => i !== index) });
+    onUpdate({ hardware_list: hardwareList.filter((_, i) => i !== index) });
   };
 
   return (
