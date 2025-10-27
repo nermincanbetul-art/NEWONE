@@ -1261,6 +1261,25 @@ const ProjectDetailPage = () => {
             if (material) {
               totalCost += subPart.sqft * material.unit_price * workItem.quantity;
             }
+            
+            // Covering cost
+            if (subPart.covering_id) {
+              const covering = coverings.find(c => c.id === subPart.covering_id);
+              if (covering) {
+                totalCost += subPart.covering_sqft * covering.unit_price * workItem.quantity;
+                if (subPart.covering_edge_length_feet > 0 && covering.unit_type === 'feet') {
+                  totalCost += subPart.covering_edge_length_feet * covering.unit_price * workItem.quantity;
+                }
+              }
+            }
+            
+            // Finish cost
+            if (subPart.finish_id) {
+              const finish = finishes.find(f => f.id === subPart.finish_id);
+              if (finish) {
+                totalCost += subPart.finish_sqft * finish.unit_price * workItem.quantity;
+              }
+            }
           });
 
           // Paint cost
@@ -1268,14 +1287,6 @@ const ProjectDetailPage = () => {
             const paintMat = materials.find(m => m.id === part.paint_material_id);
             if (paintMat) {
               totalCost += part.paint_sqft * paintMat.unit_price * workItem.quantity;
-            }
-          }
-
-          // PVC Edge cost (only if enabled)
-          if (part.has_pvc_edge && part.pvc_edge_length > 0 && part.pvc_material_id) {
-            const pvcMat = materials.find(m => m.id === part.pvc_material_id);
-            if (pvcMat) {
-              totalCost += part.pvc_edge_length * pvcMat.unit_price * workItem.quantity;
             }
           }
         });
@@ -1300,6 +1311,88 @@ const ProjectDetailPage = () => {
       totalAssemblyHours: totalAssemblyHours.toFixed(2),
       totalHours: (totalProductionHours + totalAssemblyHours).toFixed(2)
     };
+  };
+
+  // Detailed breakdown for each work item
+  const calculateWorkItemBreakdown = () => {
+    const breakdown = [];
+    
+    project?.work_items?.forEach(workItem => {
+      let materialCost = 0;
+      let coveringsCost = 0;
+      let finishesCost = 0;
+      let hardwareCost = 0;
+      let productionTime = 0;
+      let assemblyTime = 0;
+      
+      workItem.components.forEach(component => {
+        component.parts?.forEach(part => {
+          part.sub_parts?.forEach(subPart => {
+            // Material cost
+            const material = materials.find(m => m.id === subPart.material_id);
+            if (material) {
+              materialCost += subPart.sqft * material.unit_price * workItem.quantity;
+            }
+            
+            // Covering cost
+            if (subPart.covering_id) {
+              const covering = coverings.find(c => c.id === subPart.covering_id);
+              if (covering) {
+                coveringsCost += subPart.covering_sqft * covering.unit_price * workItem.quantity;
+                if (subPart.covering_edge_length_feet > 0 && covering.unit_type === 'feet') {
+                  coveringsCost += subPart.covering_edge_length_feet * covering.unit_price * workItem.quantity;
+                }
+              }
+            }
+            
+            // Finish cost
+            if (subPart.finish_id) {
+              const finish = finishes.find(f => f.id === subPart.finish_id);
+              if (finish) {
+                finishesCost += subPart.finish_sqft * finish.unit_price * workItem.quantity;
+              }
+            }
+          });
+
+          // Paint cost (add to finishes)
+          if (part.has_paint && part.paint_material_id) {
+            const paintMat = materials.find(m => m.id === part.paint_material_id);
+            if (paintMat) {
+              finishesCost += part.paint_sqft * paintMat.unit_price * workItem.quantity;
+            }
+          }
+        });
+
+        component.hardware_list?.forEach(hw => {
+          const hardwareItem = hardware.find(h => h.id === hw.hardware_id);
+          if (hardwareItem) {
+            const multiplier = component.parts?.filter(p => p.part_category === hw.multiplier_field).length || 1;
+            hardwareCost += hardwareItem.unit_price * hw.quantity_per_unit * multiplier * workItem.quantity;
+          }
+        });
+
+        productionTime += component.production_hours * workItem.quantity;
+        assemblyTime += component.assembly_hours * workItem.quantity;
+      });
+      
+      const productionCost = productionTime * (project.production_hourly_rate || 0);
+      const assemblyCost = assemblyTime * (project.assembly_hourly_rate || 0);
+      
+      breakdown.push({
+        name: workItem.name,
+        quantity: workItem.quantity,
+        materialCost,
+        coveringsCost,
+        finishesCost,
+        hardwareCost,
+        productionTime,
+        productionCost,
+        assemblyTime,
+        assemblyCost
+      });
+    });
+    
+    return breakdown;
   };
 
   const exportPDF = async () => {
