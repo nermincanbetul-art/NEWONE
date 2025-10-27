@@ -2039,6 +2039,65 @@ const ProjectDetailPage = () => {
         <p className="text-neutral-600 mt-1">{project.description}</p>
       </div>
 
+      {/* Project Info Card - Editable */}
+      <Card className="bg-neutral-50">
+        <CardHeader>
+          <CardTitle className="text-neutral-800">Proje Bilgileri</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label>Kapanış Tarihi</Label>
+              <Input
+                type="date"
+                value={project.closing_date || ''}
+                onChange={(e) => {
+                  const updated = { ...project, closing_date: e.target.value };
+                  setProject(updated);
+                  saveProject(updated);
+                }}
+              />
+            </div>
+            <div>
+              <Label>Konum</Label>
+              <Input
+                value={project.location || ''}
+                onChange={(e) => {
+                  const updated = { ...project, location: e.target.value };
+                  setProject(updated);
+                  saveProject(updated);
+                }}
+                placeholder="Proje konumu"
+              />
+            </div>
+            <div>
+              <Label>Mimar</Label>
+              <Input
+                value={project.architect || ''}
+                onChange={(e) => {
+                  const updated = { ...project, architect: e.target.value };
+                  setProject(updated);
+                  saveProject(updated);
+                }}
+                placeholder="Mimar adı"
+              />
+            </div>
+            <div>
+              <Label>Teklif Verenler (Bidders)</Label>
+              <Input
+                value={project.bidders || ''}
+                onChange={(e) => {
+                  const updated = { ...project, bidders: e.target.value };
+                  setProject(updated);
+                  saveProject(updated);
+                }}
+                placeholder="Firma adları"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Hourly Rates Card */}
       <Card className="bg-blue-50 border-blue-200">
         <CardHeader>
