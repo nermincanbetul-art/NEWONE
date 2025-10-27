@@ -228,9 +228,9 @@ const MaterialsPage = () => {
   
   // Filter materials
   const filteredMaterials = materials.filter(material => {
-    if (filterSupplier && material.supplier !== filterSupplier) return false;
-    if (filterName && material.name !== filterName) return false;
-    if (filterColor && !(material.colors || []).includes(filterColor)) return false;
+    if (filterSupplier && filterSupplier !== 'all' && material.supplier !== filterSupplier) return false;
+    if (filterName && filterName !== 'all' && material.name !== filterName) return false;
+    if (filterColor && filterColor !== 'all' && !(material.colors || []).includes(filterColor)) return false;
     return true;
   });
 
