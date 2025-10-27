@@ -78,15 +78,17 @@ const Dashboard = () => {
 
   const loadStats = async () => {
     try {
-      const [projects, materials, hardware] = await Promise.all([
+      const [projects, materials, hardware, templates] = await Promise.all([
         axios.get(`${API}/projects`),
         axios.get(`${API}/materials`),
-        axios.get(`${API}/hardware`)
+        axios.get(`${API}/hardware`),
+        axios.get(`${API}/component-templates`)
       ]);
       setStats({
         projects: projects.data.length,
         materials: materials.data.length,
-        hardware: hardware.data.length
+        hardware: hardware.data.length,
+        templates: templates.data.length
       });
     } catch (error) {
       console.error('Stats yüklenemedi:', error);
