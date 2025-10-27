@@ -220,7 +220,8 @@ const MaterialsPage = () => {
       }
       setOpen(false);
       setEditingId(null);
-      setFormData({ name: '', type: 'MDF', brand: '', supplier: '', unit_price: '', unit_type: 'sqft' });
+      setFormData({ name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft' });
+      setColorInput('');
       loadMaterials();
     } catch (error) {
       toast.error(editingId ? 'Malzeme güncellenemedi' : 'Malzeme eklenemedi');
@@ -231,13 +232,24 @@ const MaterialsPage = () => {
     setEditingId(material.id);
     setFormData({
       name: material.name,
-      type: material.type,
+      colors: material.colors || [],
       brand: material.brand,
       supplier: material.supplier,
       unit_price: material.unit_price.toString(),
       unit_type: material.unit_type
     });
     setOpen(true);
+  };
+
+  const addColor = () => {
+    if (colorInput.trim()) {
+      setFormData({...formData, colors: [...formData.colors, colorInput.trim()]});
+      setColorInput('');
+    }
+  };
+
+  const removeColor = (index) => {
+    setFormData({...formData, colors: formData.colors.filter((_, i) => i !== index)});
   };
 
   const handleDelete = async (id) => {
