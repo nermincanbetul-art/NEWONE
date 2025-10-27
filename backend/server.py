@@ -260,6 +260,88 @@ async def delete_hardware(hardware_id: str):
         raise HTTPException(status_code=404, detail="Hardware not found")
     return {"message": "Hardware deleted"}
 
+# Covering endpoints
+@api_router.post("/coverings", response_model=Covering)
+async def create_covering(covering: CoveringCreate):
+    cov_obj = Covering(**covering.model_dump())
+    doc = cov_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.coverings.insert_one(doc)
+    return cov_obj
+
+@api_router.get("/coverings", response_model=List[Covering])
+async def get_coverings():
+    coverings = await db.coverings.find({}, {"_id": 0}).to_list(1000)
+    for covering in coverings:
+        if isinstance(covering['created_at'], str):
+            covering['created_at'] = datetime.fromisoformat(covering['created_at'])
+    return coverings
+
+@api_router.get("/coverings/{covering_id}", response_model=Covering)
+async def get_covering(covering_id: str):
+    covering = await db.coverings.find_one({"id": covering_id}, {"_id": 0})
+    if not covering:
+        raise HTTPException(status_code=404, detail="Covering not found")
+    if isinstance(covering['created_at'], str):
+        covering['created_at'] = datetime.fromisoformat(covering['created_at'])
+    return covering
+
+@api_router.put("/coverings/{covering_id}", response_model=Covering)
+async def update_covering(covering_id: str, covering: CoveringCreate):
+    cov_obj = Covering(id=covering_id, **covering.model_dump())
+    doc = cov_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    result = await db.coverings.replace_one({"id": covering_id}, doc, upsert=True)
+    return cov_obj
+
+@api_router.delete("/coverings/{covering_id}")
+async def delete_covering(covering_id: str):
+    result = await db.coverings.delete_one({"id": covering_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Covering not found")
+    return {"message": "Covering deleted"}
+
+# Finish endpoints
+@api_router.post("/finishes", response_model=Finish)
+async def create_finish(finish: FinishCreate):
+    fin_obj = Finish(**finish.model_dump())
+    doc = fin_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.finishes.insert_one(doc)
+    return fin_obj
+
+@api_router.get("/finishes", response_model=List[Finish])
+async def get_finishes():
+    finishes = await db.finishes.find({}, {"_id": 0}).to_list(1000)
+    for finish in finishes:
+        if isinstance(finish['created_at'], str):
+            finish['created_at'] = datetime.fromisoformat(finish['created_at'])
+    return finishes
+
+@api_router.get("/finishes/{finish_id}", response_model=Finish)
+async def get_finish(finish_id: str):
+    finish = await db.finishes.find_one({"id": finish_id}, {"_id": 0})
+    if not finish:
+        raise HTTPException(status_code=404, detail="Finish not found")
+    if isinstance(finish['created_at'], str):
+        finish['created_at'] = datetime.fromisoformat(finish['created_at'])
+    return finish
+
+@api_router.put("/finishes/{finish_id}", response_model=Finish)
+async def update_finish(finish_id: str, finish: FinishCreate):
+    fin_obj = Finish(id=finish_id, **finish.model_dump())
+    doc = fin_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    result = await db.finishes.replace_one({"id": finish_id}, doc, upsert=True)
+    return fin_obj
+
+@api_router.delete("/finishes/{finish_id}")
+async def delete_finish(finish_id: str):
+    result = await db.finishes.delete_one({"id": finish_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Finish not found")
+    return {"message": "Finish deleted"}
+
 # Component Template endpoints
 @api_router.post("/component-templates", response_model=ComponentTemplate)
 async def create_component_template(template: ComponentTemplateCreate):
