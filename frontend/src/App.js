@@ -491,6 +491,31 @@ const HardwarePage = () => {
                 <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required data-testid="hardware-name-input" />
               </div>
               <div>
+                <Label>Renkler</Label>
+                <div className="flex gap-2">
+                  <Input 
+                    value={colorInput} 
+                    onChange={(e) => setColorInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addColor())}
+                    placeholder="Renk adı girin" 
+                    data-testid="hardware-color-input"
+                  />
+                  <Button type="button" onClick={addColor} size="sm" data-testid="add-hardware-color-btn">
+                    <Plus size={14} />
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {formData.colors.map((color, idx) => (
+                    <div key={idx} className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm flex items-center gap-2" data-testid={`hardware-color-tag-${idx}`}>
+                      <span>{color}</span>
+                      <button type="button" onClick={() => removeColor(idx)} className="hover:text-red-600" data-testid={`remove-hardware-color-${idx}`}>
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
                 <Label>Marka</Label>
                 <Input value={formData.brand} onChange={(e) => setFormData({...formData, brand: e.target.value})} required data-testid="hardware-brand-input" />
               </div>
