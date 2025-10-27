@@ -131,6 +131,8 @@ class Project(BaseModel):
     name: str
     description: str
     work_items: List[WorkItem]
+    production_hourly_rate: float = 0  # Üretim saatlik ücreti ($/saat)
+    assembly_hourly_rate: float = 0  # Montaj saatlik ücreti ($/saat)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ProjectCreate(BaseModel):
