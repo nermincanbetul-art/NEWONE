@@ -2473,7 +2473,7 @@ const ComponentTemplatesPage = () => {
 };
 
 // Template Editor Form Component (reuses modular part system)
-const TemplateEditorForm = ({ template, materials, hardware, onUpdate, onSave }) => {
+const TemplateEditorForm = ({ template, materials, hardware, coverings, finishes, onUpdate, onSave }) => {
   // This is essentially a simplified ComponentEditor for templates
   const updateTemplate = (updates) => {
     onUpdate({ ...template, ...updates });
