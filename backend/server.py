@@ -69,6 +69,44 @@ class HardwareCreate(BaseModel):
     unit_price: float
     supplier: str
 
+class Covering(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    colors: List[str] = []
+    brand: str
+    supplier: str
+    unit_price: float
+    unit_type: str  # sqft, metre, feet
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CoveringCreate(BaseModel):
+    name: str
+    colors: List[str] = []
+    brand: str
+    supplier: str
+    unit_price: float
+    unit_type: str
+
+class Finish(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    colors: List[str] = []
+    brand: str
+    supplier: str
+    unit_price: float
+    unit_type: str  # sqft, litre
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class FinishCreate(BaseModel):
+    name: str
+    colors: List[str] = []
+    brand: str
+    supplier: str
+    unit_price: float
+    unit_type: str
+
 class SubPart(BaseModel):
     name: str  # side, back, bottom, front, etc.
     quantity: int
