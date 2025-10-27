@@ -1214,13 +1214,36 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   };
 
   const addHardware = () => {
-    const newHw = {
+    setHardwareFormData({
       hardware_id: hardware[0]?.id || '',
       hardware_name: hardware[0]?.name || '',
       quantity_per_unit: 1,
       multiplier_field: 'door'
-    };
-    onUpdate({ hardware_list: [...component.hardware_list, newHw] });
+    });
+    setEditingHardwareIndex(null);
+    setHardwareFormOpen(true);
+  };
+
+  const handleSaveHardware = () => {
+    if (editingHardwareIndex !== null) {
+      // Update existing
+      const newHw = [...component.hardware_list];
+      newHw[editingHardwareIndex] = hardwareFormData;
+      onUpdate({ hardware_list: newHw });
+      toast.success('Donanım güncellendi');
+    } else {
+      // Add new
+      onUpdate({ hardware_list: [...(component.hardware_list || []), hardwareFormData] });
+      toast.success('Donanım eklendi');
+    }
+    setHardwareFormOpen(false);
+    setEditingHardwareIndex(null);
+  };
+
+  const handleEditHardware = (hwIdx) => {
+    setHardwareFormData(component.hardware_list[hwIdx]);
+    setEditingHardwareIndex(hwIdx);
+    setHardwareFormOpen(true);
   };
 
   const updateHardware = (index, updates) => {
