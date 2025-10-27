@@ -1703,9 +1703,14 @@ const RaporlarPage = () => {
                   ))}
                 </div>
                 
-                <div className="flex justify-end gap-2 pt-4 border-t">
-                  <Button onClick={saveBidReport} className="bg-green-600 hover:bg-green-700">
-                    💾 Kaydet (Yeni Revizyon)
+                <div className="flex justify-end gap-3 pt-4 border-t">
+                  {selectedRevision && (
+                    <Button onClick={saveBidReport} className="bg-blue-600 hover:bg-blue-700">
+                      💾 Kaydet
+                    </Button>
+                  )}
+                  <Button onClick={saveAsNewRevision} className="bg-green-600 hover:bg-green-700">
+                    ➕ Revizyon Olarak Kaydet
                   </Button>
                 </div>
               </div>
