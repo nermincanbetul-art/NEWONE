@@ -95,6 +95,28 @@ class Component(BaseModel):
     assembly_hours: float
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+# Component Template (reusable component library)
+class ComponentTemplate(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    description: str = ""
+    category: str = "Cabinet"  # Cabinet, Door, Drawer, etc.
+    parts: List[ComponentPart]
+    hardware_list: List[ComponentHardware]
+    production_hours: float
+    assembly_hours: float
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ComponentTemplateCreate(BaseModel):
+    name: str
+    description: str = ""
+    category: str = "Cabinet"
+    parts: List[ComponentPart]
+    hardware_list: List[ComponentHardware]
+    production_hours: float
+    assembly_hours: float
+
 class WorkItem(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
