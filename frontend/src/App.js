@@ -761,6 +761,12 @@ const ProjectDetailPage = () => {
   if (!project) return <div>Yükleniyor...</div>;
 
   const totals = calculateTotals();
+  
+  // Calculate labor costs
+  const productionLaborCost = (parseFloat(totals.totalProductionHours) * (project.production_hourly_rate || 0)).toFixed(2);
+  const assemblyLaborCost = (parseFloat(totals.totalAssemblyHours) * (project.assembly_hourly_rate || 0)).toFixed(2);
+  const totalLaborCost = (parseFloat(productionLaborCost) + parseFloat(assemblyLaborCost)).toFixed(2);
+  const grandTotalCost = (parseFloat(totals.totalCost) + parseFloat(totalLaborCost)).toFixed(2);
 
   return (
     <div className="space-y-6">
@@ -769,6 +775,43 @@ const ProjectDetailPage = () => {
         <h1 className="text-3xl font-bold text-neutral-800">{project.name}</h1>
         <p className="text-neutral-600 mt-1">{project.description}</p>
       </div>
+
+      {/* Hourly Rates Card */}
+      <Card className="bg-blue-50 border-blue-200">
+        <CardHeader>
+          <CardTitle className="text-blue-800">Saatlik İşçilik Ücretleri</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label>Üretim Saatlik Ücreti ($/saat)</Label>
+              <Input
+                type="number"
+                step="0.01"
+                value={project.production_hourly_rate || 0}
+                onChange={(e) => {
+                  const updated = { ...project, production_hourly_rate: parseFloat(e.target.value) || 0 };
+                  saveProject(updated);
+                }}
+                data-testid="production-hourly-rate"
+              />
+            </div>
+            <div>
+              <Label>Montaj Saatlik Ücreti ($/saat)</Label>
+              <Input
+                type="number"
+                step="0.01"
+                value={project.assembly_hourly_rate || 0}
+                onChange={(e) => {
+                  const updated = { ...project, assembly_hourly_rate: parseFloat(e.target.value) || 0 };
+                  saveProject(updated);
+                }}
+                data-testid="assembly-hourly-rate"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Summary Card */}
       <Card className="bg-amber-50 border-amber-200">
@@ -779,9 +822,17 @@ const ProjectDetailPage = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
             <div>
               <p className="text-2xl font-bold text-neutral-800">${totals.totalCost}</p>
+              <p className="text-sm text-neutral-600">Malzeme Maliyeti</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-green-700">${totalLaborCost}</p>
+              <p className="text-sm text-neutral-600">İşçilik Maliyeti</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-amber-800">${grandTotalCost}</p>
               <p className="text-sm text-neutral-600">Toplam Maliyet</p>
             </div>
             <div>
@@ -796,11 +847,23 @@ const ProjectDetailPage = () => {
               <p className="text-2xl font-bold text-neutral-800">{totals.totalAssemblyHours}h</p>
               <p className="text-sm text-neutral-600">Montaj Süresi</p>
             </div>
-            <div>
-              <p className="text-2xl font-bold text-neutral-800">{totals.totalHours}h</p>
-              <p className="text-sm text-neutral-600">Toplam Süre</p>
-            </div>
           </div>
+          
+          {/* Labor Cost Breakdown */}
+          {(project.production_hourly_rate > 0 || project.assembly_hourly_rate > 0) && (
+            <div className="mt-4 pt-4 border-t border-amber-300">
+              <p className="text-sm font-semibold text-neutral-700 mb-2">İşçilik Detayı:</p>
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                <p className="text-neutral-600">
+                  Üretim: {totals.totalProductionHours}h × ${project.production_hourly_rate}/saat = ${productionLaborCost}
+                </p>
+                <p className="text-neutral-600">
+                  Montaj: {totals.totalAssemblyHours}h × ${project.assembly_hourly_rate}/saat = ${assemblyLaborCost}
+                </p>
+              </div>
+            </div>
+          )}
+          
           <div className="flex gap-2 mt-4">
             <Button onClick={exportPDF} variant="outline" size="sm" data-testid="export-pdf-btn">
               <Download size={14} className="mr-2" /> PDF İndir
