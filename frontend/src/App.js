@@ -1525,6 +1525,8 @@ const ProjectDetailPage = () => {
                     workItemId={workItem.id}
                     materials={materials}
                     hardware={hardware}
+                    coverings={coverings}
+                    finishes={finishes}
                     onUpdate={(updates) => updateComponent(workItem.id, component.id, updates)}
                     onDelete={() => deleteComponent(workItem.id, component.id)}
                     onSaveAsTemplate={() => {
