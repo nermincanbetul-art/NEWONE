@@ -390,6 +390,399 @@ const MaterialsPage = () => {
   );
 };
 
+// Coverings Page
+const CoveringsPage = () => {
+  const [coverings, setCoverings] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
+  });
+  const [colorInput, setColorInput] = useState('');
+
+  useEffect(() => {
+    loadCoverings();
+  }, []);
+
+  const loadCoverings = async () => {
+    try {
+      const response = await axios.get(`${API}/coverings`);
+      setCoverings(response.data);
+    } catch (error) {
+      toast.error('Coverings yüklenemedi');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingId) {
+        await axios.put(`${API}/coverings/${editingId}`, {
+          ...formData,
+          unit_price: parseFloat(formData.unit_price)
+        });
+        toast.success('Covering güncellendi');
+      } else {
+        await axios.post(`${API}/coverings`, {
+          ...formData,
+          unit_price: parseFloat(formData.unit_price)
+        });
+        toast.success('Covering eklendi');
+      }
+      setOpen(false);
+      setEditingId(null);
+      setFormData({ name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft' });
+      setColorInput('');
+      loadCoverings();
+    } catch (error) {
+      toast.error(editingId ? 'Covering güncellenemedi' : 'Covering eklenemedi');
+    }
+  };
+
+  const handleEdit = (covering) => {
+    setEditingId(covering.id);
+    setFormData({
+      name: covering.name,
+      colors: covering.colors || [],
+      brand: covering.brand,
+      supplier: covering.supplier,
+      unit_price: covering.unit_price.toString(),
+      unit_type: covering.unit_type
+    });
+    setOpen(true);
+  };
+
+  const addColor = () => {
+    if (colorInput.trim()) {
+      setFormData({...formData, colors: [...formData.colors, colorInput.trim()]});
+      setColorInput('');
+    }
+  };
+
+  const removeColor = (index) => {
+    setFormData({...formData, colors: formData.colors.filter((_, i) => i !== index)});
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}/coverings/${id}`);
+      toast.success('Covering silindi');
+      loadCoverings();
+    } catch (error) {
+      toast.error('Covering silinemedi');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">Coverings</h1>
+          <p className="text-neutral-600 mt-1">Covering kütüphanesini yönetin (PVC Edge, Laminat, vb.)</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-teal-600 hover:bg-teal-700">
+              <Plus size={16} className="mr-2" />
+              Yeni Covering
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{editingId ? 'Covering Düzenle' : 'Yeni Covering Ekle'}</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label>Covering Adı</Label>
+                <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required placeholder="örn: PVC Edge, Laminat" />
+              </div>
+              <div>
+                <Label>Renkler</Label>
+                <div className="flex gap-2">
+                  <Input 
+                    value={colorInput} 
+                    onChange={(e) => setColorInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addColor())}
+                    placeholder="Renk adı girin" 
+                  />
+                  <Button type="button" onClick={addColor} size="sm">
+                    <Plus size={14} />
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {formData.colors.map((color, idx) => (
+                    <div key={idx} className="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm flex items-center gap-2">
+                      <span>{color}</span>
+                      <button type="button" onClick={() => removeColor(idx)} className="hover:text-red-600">×</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <Label>Marka</Label>
+                <Input value={formData.brand} onChange={(e) => setFormData({...formData, brand: e.target.value})} required />
+              </div>
+              <div>
+                <Label>Tedarikçi</Label>
+                <Input value={formData.supplier} onChange={(e) => setFormData({...formData, supplier: e.target.value})} required />
+              </div>
+              <div>
+                <Label>Birim Fiyat ($)</Label>
+                <Input type="number" step="0.01" value={formData.unit_price} onChange={(e) => setFormData({...formData, unit_price: e.target.value})} required />
+              </div>
+              <div>
+                <Label>Birim Tipi</Label>
+                <Select value={formData.unit_type} onValueChange={(val) => setFormData({...formData, unit_type: val})}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sqft">sqft</SelectItem>
+                    <SelectItem value="feet">feet</SelectItem>
+                    <SelectItem value="metre">metre</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button type="submit" className="w-full bg-teal-600 hover:bg-teal-700">
+                {editingId ? 'Güncelle' : 'Kaydet'}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {coverings.map((covering) => (
+          <Card key={covering.id}>
+            <CardHeader>
+              <CardTitle className="text-lg">{covering.name}</CardTitle>
+              <CardDescription>{covering.brand}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2 text-sm">
+                {covering.colors && covering.colors.length > 0 && (
+                  <div>
+                    <span className="font-semibold">Renkler:</span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {covering.colors.map((color, idx) => (
+                        <span key={idx} className="bg-neutral-200 px-2 py-0.5 rounded text-xs">{color}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <p><span className="font-semibold">Tedarikçi:</span> {covering.supplier}</p>
+                <p><span className="font-semibold">Fiyat:</span> ${covering.unit_price} / {covering.unit_type}</p>
+              </div>
+              <div className="flex gap-2 mt-4">
+                <Button size="sm" onClick={() => handleEdit(covering)}>Düzenle</Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(covering.id)}>
+                  <Trash2 size={14} className="mr-1" /> Sil
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Finishes Page
+const FinishesPage = () => {
+  const [finishes, setFinishes] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
+  });
+  const [colorInput, setColorInput] = useState('');
+
+  useEffect(() => {
+    loadFinishes();
+  }, []);
+
+  const loadFinishes = async () => {
+    try {
+      const response = await axios.get(`${API}/finishes`);
+      setFinishes(response.data);
+    } catch (error) {
+      toast.error('Finishes yüklenemedi');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingId) {
+        await axios.put(`${API}/finishes/${editingId}`, {
+          ...formData,
+          unit_price: parseFloat(formData.unit_price)
+        });
+        toast.success('Finish güncellendi');
+      } else {
+        await axios.post(`${API}/finishes`, {
+          ...formData,
+          unit_price: parseFloat(formData.unit_price)
+        });
+        toast.success('Finish eklendi');
+      }
+      setOpen(false);
+      setEditingId(null);
+      setFormData({ name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft' });
+      setColorInput('');
+      loadFinishes();
+    } catch (error) {
+      toast.error(editingId ? 'Finish güncellenemedi' : 'Finish eklenemedi');
+    }
+  };
+
+  const handleEdit = (finish) => {
+    setEditingId(finish.id);
+    setFormData({
+      name: finish.name,
+      colors: finish.colors || [],
+      brand: finish.brand,
+      supplier: finish.supplier,
+      unit_price: finish.unit_price.toString(),
+      unit_type: finish.unit_type
+    });
+    setOpen(true);
+  };
+
+  const addColor = () => {
+    if (colorInput.trim()) {
+      setFormData({...formData, colors: [...formData.colors, colorInput.trim()]});
+      setColorInput('');
+    }
+  };
+
+  const removeColor = (index) => {
+    setFormData({...formData, colors: formData.colors.filter((_, i) => i !== index)});
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}/finishes/${id}`);
+      toast.success('Finish silindi');
+      loadFinishes();
+    } catch (error) {
+      toast.error('Finish silinemedi');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">Finishes</h1>
+          <p className="text-neutral-600 mt-1">Finish kütüphanesini yönetin (Vernik, Boya, vb.)</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-indigo-600 hover:bg-indigo-700">
+              <Plus size={16} className="mr-2" />
+              Yeni Finish
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{editingId ? 'Finish Düzenle' : 'Yeni Finish Ekle'}</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label>Finish Adı</Label>
+                <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required placeholder="örn: Mat Vernik, Boya" />
+              </div>
+              <div>
+                <Label>Renkler</Label>
+                <div className="flex gap-2">
+                  <Input 
+                    value={colorInput} 
+                    onChange={(e) => setColorInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addColor())}
+                    placeholder="Renk adı girin" 
+                  />
+                  <Button type="button" onClick={addColor} size="sm">
+                    <Plus size={14} />
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {formData.colors.map((color, idx) => (
+                    <div key={idx} className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm flex items-center gap-2">
+                      <span>{color}</span>
+                      <button type="button" onClick={() => removeColor(idx)} className="hover:text-red-600">×</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <Label>Marka</Label>
+                <Input value={formData.brand} onChange={(e) => setFormData({...formData, brand: e.target.value})} required />
+              </div>
+              <div>
+                <Label>Tedarikçi</Label>
+                <Input value={formData.supplier} onChange={(e) => setFormData({...formData, supplier: e.target.value})} required />
+              </div>
+              <div>
+                <Label>Birim Fiyat ($)</Label>
+                <Input type="number" step="0.01" value={formData.unit_price} onChange={(e) => setFormData({...formData, unit_price: e.target.value})} required />
+              </div>
+              <div>
+                <Label>Birim Tipi</Label>
+                <Select value={formData.unit_type} onValueChange={(val) => setFormData({...formData, unit_type: val})}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sqft">sqft</SelectItem>
+                    <SelectItem value="litre">litre</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700">
+                {editingId ? 'Güncelle' : 'Kaydet'}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {finishes.map((finish) => (
+          <Card key={finish.id}>
+            <CardHeader>
+              <CardTitle className="text-lg">{finish.name}</CardTitle>
+              <CardDescription>{finish.brand}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2 text-sm">
+                {finish.colors && finish.colors.length > 0 && (
+                  <div>
+                    <span className="font-semibold">Renkler:</span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {finish.colors.map((color, idx) => (
+                        <span key={idx} className="bg-neutral-200 px-2 py-0.5 rounded text-xs">{color}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <p><span className="font-semibold">Tedarikçi:</span> {finish.supplier}</p>
+                <p><span className="font-semibold">Fiyat:</span> ${finish.unit_price} / {finish.unit_type}</p>
+              </div>
+              <div className="flex gap-2 mt-4">
+                <Button size="sm" onClick={() => handleEdit(finish)}>Düzenle</Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(finish.id)}>
+                  <Trash2 size={14} className="mr-1" /> Sil
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 // Hardware Page
 const HardwarePage = () => {
   const [hardware, setHardware] = useState([]);
