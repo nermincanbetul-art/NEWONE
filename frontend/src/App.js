@@ -1777,8 +1777,10 @@ const ComponentTemplatesPage = () => {
   const [templates, setTemplates] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [hardware, setHardware] = useState([]);
-  const [open, setOpen] = useState(false);
+  const [quickCreateOpen, setQuickCreateOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
+  const [quickFormData, setQuickFormData] = useState({ name: '', description: '', category: 'Cabinet' });
 
   useEffect(() => {
     loadTemplates();
@@ -1813,35 +1815,39 @@ const ComponentTemplatesPage = () => {
     }
   };
 
-  const createNewTemplate = () => {
-    setEditingTemplate({
-      name: '',
-      description: '',
-      category: 'Cabinet',
-      parts: [],
-      hardware_list: [],
-      production_hours: 0,
-      assembly_hours: 0
-    });
-    setOpen(true);
+  const handleQuickCreate = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.post(`${API}/component-templates`, {
+        ...quickFormData,
+        parts: [],
+        hardware_list: [],
+        production_hours: 0,
+        assembly_hours: 0
+      });
+      toast.success('Şablon oluşturuldu - artık düzenleyebilirsiniz');
+      setQuickCreateOpen(false);
+      setQuickFormData({ name: '', description: '', category: 'Cabinet' });
+      loadTemplates();
+    } catch (error) {
+      toast.error('Şablon oluşturulamadı');
+    }
   };
 
-  const handleSaveTemplate = async () => {
+  const handleEdit = (template) => {
+    setEditingTemplate(template);
+    setEditDialogOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
     try {
-      if (editingTemplate.id) {
-        // Update existing
-        await axios.put(`${API}/component-templates/${editingTemplate.id}`, editingTemplate);
-        toast.success('Şablon güncellendi');
-      } else {
-        // Create new
-        await axios.post(`${API}/component-templates`, editingTemplate);
-        toast.success('Şablon oluşturuldu');
-      }
-      setOpen(false);
+      await axios.put(`${API}/component-templates/${editingTemplate.id}`, editingTemplate);
+      toast.success('Şablon güncellendi');
+      setEditDialogOpen(false);
       setEditingTemplate(null);
       loadTemplates();
     } catch (error) {
-      toast.error('Şablon kaydedilemedi');
+      toast.error('Şablon güncellenemedi');
     }
   };
 
