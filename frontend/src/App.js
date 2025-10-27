@@ -1071,15 +1071,6 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
   // Ensure parts and hardware_list are arrays
   const parts = component.parts || [];
   const hardwareList = component.hardware_list || [];
-    part_category: 'box',
-    dimensions: { height: 0, width: 0, depth: 0 },
-    has_paint: false,
-    paint_material_id: null,
-    has_pvc_edge: false,
-    pvc_material_id: null,
-    sub_parts: [],
-    pvc_edge_length: 0
-  });
 
   const calculatePVCEdge = (category, dimensions) => {
     const { height, width, depth } = dimensions;
