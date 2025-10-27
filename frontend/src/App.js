@@ -1102,6 +1102,560 @@ const ProjectsPage = () => {
   );
 };
 
+// Raporlar (Bid Calculation) Page
+const RaporlarPage = () => {
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState('');
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [materials, setMaterials] = useState([]);
+  const [coverings, setCoverings] = useState([]);
+  const [finishes, setFinishes] = useState([]);
+  const [hardware, setHardware] = useState([]);
+  const [bidReports, setBidReports] = useState([]);
+  const [selectedRevision, setSelectedRevision] = useState(null);
+  
+  // Editable bid data
+  const [bidData, setBidData] = useState({
+    materialCost: 0,
+    coveringsCost: 0,
+    finishesCost: 0,
+    hardwareCost: 0,
+    shopLabourTime: 0,
+    shopLabourCost: 0,
+    installationLabourTime: 0,
+    installationLabourCost: 0,
+    customLabourItems: [],
+    escalationPercent: 2.0,
+    logisticsPercent: 13.0,
+    warrantyPercent: 2.0,
+    markupPercent: 20.0
+  });
+  
+  useEffect(() => {
+    loadProjects();
+    loadMaterials();
+    loadCoverings();
+    loadFinishes();
+    loadHardware();
+  }, []);
+  
+  useEffect(() => {
+    if (selectedProjectId) {
+      loadProjectDetails();
+      loadBidReports();
+    }
+  }, [selectedProjectId]);
+  
+  const loadProjects = async () => {
+    try {
+      const response = await axios.get(`${API}/projects`);
+      setProjects(response.data);
+    } catch (error) {
+      toast.error('Projeler yüklenemedi');
+    }
+  };
+  
+  const loadMaterials = async () => {
+    try {
+      const response = await axios.get(`${API}/materials`);
+      setMaterials(response.data);
+    } catch (error) {
+      console.error('Materials load error');
+    }
+  };
+  
+  const loadCoverings = async () => {
+    try {
+      const response = await axios.get(`${API}/coverings`);
+      setCoverings(response.data);
+    } catch (error) {
+      console.error('Coverings load error');
+    }
+  };
+  
+  const loadFinishes = async () => {
+    try {
+      const response = await axios.get(`${API}/finishes`);
+      setFinishes(response.data);
+    } catch (error) {
+      console.error('Finishes load error');
+    }
+  };
+  
+  const loadHardware = async () => {
+    try {
+      const response = await axios.get(`${API}/hardware`);
+      setHardware(response.data);
+    } catch (error) {
+      console.error('Hardware load error');
+    }
+  };
+  
+  const loadProjectDetails = async () => {
+    try {
+      const response = await axios.get(`${API}/projects/${selectedProjectId}`);
+      setSelectedProject(response.data);
+      calculateCostsFromProject(response.data);
+    } catch (error) {
+      toast.error('Proje detayları yüklenemedi');
+    }
+  };
+  
+  const loadBidReports = async () => {
+    try {
+      const response = await axios.get(`${API}/bid-reports/project/${selectedProjectId}`);
+      setBidReports(response.data);
+    } catch (error) {
+      console.error('Bid reports load error');
+    }
+  };
+  
+  const calculateCostsFromProject = (project) => {
+    let materialCost = 0, coveringsCost = 0, finishesCost = 0, hardwareCost = 0;
+    let shopLabourTime = 0, installationLabourTime = 0;
+    
+    project.work_items?.forEach(workItem => {
+      workItem.components?.forEach(component => {
+        component.parts?.forEach(part => {
+          part.sub_parts?.forEach(subPart => {
+            const material = materials.find(m => m.id === subPart.material_id);
+            if (material) {
+              materialCost += subPart.sqft * material.unit_price * workItem.quantity;
+            }
+            
+            if (subPart.covering_id) {
+              const covering = coverings.find(c => c.id === subPart.covering_id);
+              if (covering) {
+                coveringsCost += subPart.covering_sqft * covering.unit_price * workItem.quantity;
+                if (subPart.covering_edge_length_feet > 0 && covering.unit_type === 'feet') {
+                  coveringsCost += subPart.covering_edge_length_feet * covering.unit_price * workItem.quantity;
+                }
+              }
+            }
+            
+            if (subPart.finish_id) {
+              const finish = finishes.find(f => f.id === subPart.finish_id);
+              if (finish) {
+                finishesCost += subPart.finish_sqft * finish.unit_price * workItem.quantity;
+              }
+            }
+          });
+          
+          if (part.has_paint && part.paint_material_id) {
+            const paintMat = materials.find(m => m.id === part.paint_material_id);
+            if (paintMat) {
+              finishesCost += part.paint_sqft * paintMat.unit_price * workItem.quantity;
+            }
+          }
+        });
+        
+        component.hardware_list?.forEach(hw => {
+          const hardwareItem = hardware.find(h => h.id === hw.hardware_id);
+          if (hardwareItem) {
+            const multiplier = component.parts?.filter(p => p.part_category === hw.multiplier_field).length || 1;
+            hardwareCost += hardwareItem.unit_price * hw.quantity_per_unit * multiplier * workItem.quantity;
+          }
+        });
+        
+        shopLabourTime += component.production_hours * workItem.quantity;
+        installationLabourTime += component.assembly_hours * workItem.quantity;
+      });
+    });
+    
+    setBidData({
+      ...bidData,
+      materialCost,
+      coveringsCost,
+      finishesCost,
+      hardwareCost,
+      shopLabourTime,
+      shopLabourCost: shopLabourTime * (project.production_hourly_rate || 0),
+      installationLabourTime,
+      installationLabourCost: installationLabourTime * (project.assembly_hourly_rate || 0),
+      escalationPercent: project.bid_percentages?.escalation_overhead || 2.0,
+      logisticsPercent: project.bid_percentages?.logistics_management || 13.0,
+      warrantyPercent: project.bid_percentages?.warranty || 2.0,
+      markupPercent: project.bid_percentages?.markup_profit || 20.0
+    });
+  };
+  
+  const addCustomLabourItem = () => {
+    setBidData({
+      ...bidData,
+      customLabourItems: [...bidData.customLabourItems, { name: '', time: 0, unit: 'Hrs', rate: 0 }]
+    });
+  };
+  
+  const updateCustomLabourItem = (index, field, value) => {
+    const updated = [...bidData.customLabourItems];
+    updated[index][field] = value;
+    setBidData({ ...bidData, customLabourItems: updated });
+  };
+  
+  const removeCustomLabourItem = (index) => {
+    setBidData({
+      ...bidData,
+      customLabourItems: bidData.customLabourItems.filter((_, i) => i !== index)
+    });
+  };
+  
+  const calculateTotals = () => {
+    const materialTotal = bidData.materialCost + bidData.coveringsCost + bidData.finishesCost + bidData.hardwareCost;
+    const labourTotal = bidData.shopLabourCost + bidData.installationLabourCost + 
+      bidData.customLabourItems.reduce((sum, item) => sum + (item.time * item.rate), 0);
+    const subtotal = materialTotal + labourTotal;
+    
+    const escalation = subtotal * (bidData.escalationPercent / 100);
+    const logistics = subtotal * (bidData.logisticsPercent / 100);
+    const warranty = subtotal * (bidData.warrantyPercent / 100);
+    
+    const projectCost = subtotal + escalation + logistics + warranty;
+    const total = projectCost * (1 + bidData.markupPercent / 100);
+    const profit = total - projectCost;
+    
+    return { materialTotal, labourTotal, subtotal, escalation, logistics, warranty, projectCost, total, profit };
+  };
+  
+  const saveBidReport = async () => {
+    if (!selectedProjectId) {
+      toast.error('Lütfen proje seçin');
+      return;
+    }
+    
+    try {
+      await axios.post(`${API}/bid-reports`, {
+        project_id: selectedProjectId,
+        material_cost: bidData.materialCost,
+        coverings_cost: bidData.coveringsCost,
+        finishes_cost: bidData.finishesCost,
+        hardware_cost: bidData.hardwareCost,
+        shop_labour_time: bidData.shopLabourTime,
+        shop_labour_cost: bidData.shopLabourCost,
+        installation_labour_time: bidData.installationLabourTime,
+        installation_labour_cost: bidData.installationLabourCost,
+        custom_labour_items: bidData.customLabourItems,
+        escalation_overhead_percent: bidData.escalationPercent,
+        logistics_management_percent: bidData.logisticsPercent,
+        warranty_percent: bidData.warrantyPercent,
+        markup_profit_percent: bidData.markupPercent
+      });
+      toast.success('Rapor kaydedildi!');
+      loadBidReports();
+    } catch (error) {
+      toast.error('Rapor kaydedilemedi');
+    }
+  };
+  
+  const loadRevision = (report) => {
+    setSelectedRevision(report);
+    setBidData({
+      materialCost: report.material_cost,
+      coveringsCost: report.coverings_cost,
+      finishesCost: report.finishes_cost,
+      hardwareCost: report.hardware_cost,
+      shopLabourTime: report.shop_labour_time,
+      shopLabourCost: report.shop_labour_cost,
+      installationLabourTime: report.installation_labour_time,
+      installationLabourCost: report.installation_labour_cost,
+      customLabourItems: report.custom_labour_items || [],
+      escalationPercent: report.escalation_overhead_percent,
+      logisticsPercent: report.logistics_management_percent,
+      warrantyPercent: report.warranty_percent,
+      markupPercent: report.markup_profit_percent
+    });
+  };
+  
+  const totals = calculateTotals();
+  
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">Bid Calculation Raporları</h1>
+          <p className="text-neutral-600 mt-1">Proje bazlı maliyet raporları oluşturun ve revizyon geçmişini görüntüleyin</p>
+        </div>
+      </div>
+      
+      {/* Project Selection */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Proje Seçin</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
+            <SelectTrigger>
+              <SelectValue placeholder="Proje seçin" />
+            </SelectTrigger>
+            <SelectContent>
+              {projects.map(p => (
+                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </CardContent>
+      </Card>
+      
+      {selectedProject && (
+        <>
+          {/* Project Info Header */}
+          <Card className="bg-blue-50">
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div>
+                  <p className="font-semibold">Proje:</p>
+                  <p>{selectedProject.name}</p>
+                </div>
+                <div>
+                  <p className="font-semibold">Mimar:</p>
+                  <p>{selectedProject.architect || '-'}</p>
+                </div>
+                <div>
+                  <p className="font-semibold">Kapanış Tarihi:</p>
+                  <p>{selectedProject.closing_date || '-'}</p>
+                </div>
+                <div>
+                  <p className="font-semibold">Konum:</p>
+                  <p>{selectedProject.location || '-'}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* Revisions */}
+          {bidReports.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Revizyon Geçmişi</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-2">
+                  {bidReports.map(report => (
+                    <Button 
+                      key={report.id} 
+                      variant={selectedRevision?.id === report.id ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => loadRevision(report)}
+                    >
+                      R{report.revision_number}
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          
+          {/* Bid Calculation Form */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Bid Calculation - {selectedRevision ? `R${selectedRevision.revision_number}` : 'Yeni'}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-blue-100">
+                    <tr>
+                      <th className="p-2 text-left font-bold text-blue-900" colSpan="2">BID CALCULATION</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {/* Material Cost Section */}
+                    <tr className="bg-neutral-100">
+                      <td className="p-2 font-semibold" colSpan="2">Material cost</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">Substrate Cost</td>
+                      <td className="p-2 text-right">${bidData.materialCost.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">Coverings Cost</td>
+                      <td className="p-2 text-right">${bidData.coveringsCost.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">Finishes Cost</td>
+                      <td className="p-2 text-right">${bidData.finishesCost.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">Hardware Cost</td>
+                      <td className="p-2 text-right">${bidData.hardwareCost.toFixed(2)}</td>
+                    </tr>
+                    <tr className="bg-neutral-100 font-semibold">
+                      <td className="p-2">TOTAL COST</td>
+                      <td className="p-2 text-right">${totals.materialTotal.toFixed(2)}</td>
+                    </tr>
+                    
+                    {/* Labour Section */}
+                    <tr className="bg-blue-900 text-white">
+                      <td className="p-2 font-bold" colSpan="2">LABOUR</td>
+                    </tr>
+                    <tr className="bg-neutral-100">
+                      <td className="p-2">Description</td>
+                      <td className="p-2 text-right">Cost</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">Shop Labour ({bidData.shopLabourTime.toFixed(1)} Hrs)</td>
+                      <td className="p-2 text-right">${bidData.shopLabourCost.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">Installation Labour ({bidData.installationLabourTime.toFixed(1)} Hrs)</td>
+                      <td className="p-2 text-right">${bidData.installationLabourCost.toFixed(2)}</td>
+                    </tr>
+                    
+                    {/* Custom Labour Items */}
+                    {bidData.customLabourItems.map((item, idx) => (
+                      <tr key={idx}>
+                        <td className="p-2">{item.name} ({item.time} {item.unit})</td>
+                        <td className="p-2 text-right">${(item.time * item.rate).toFixed(2)}</td>
+                      </tr>
+                    ))}
+                    
+                    <tr className="bg-neutral-100 font-semibold">
+                      <td className="p-2">SUBTOTAL</td>
+                      <td className="p-2 text-right">${totals.subtotal.toFixed(2)}</td>
+                    </tr>
+                    
+                    {/* Markup Section */}
+                    <tr className="bg-neutral-100">
+                      <td className="p-2 font-semibold" colSpan="2">MARKUP</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">Escalation+Overhead ({bidData.escalationPercent}%)</td>
+                      <td className="p-2 text-right">${totals.escalation.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">Logistic / Management ({bidData.logisticsPercent}%)</td>
+                      <td className="p-2 text-right">${totals.logistics.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">2years of warranty mandatory ({bidData.warrantyPercent}%)</td>
+                      <td className="p-2 text-right">${totals.warranty.toFixed(2)}</td>
+                    </tr>
+                    <tr className="bg-blue-100 font-bold">
+                      <td className="p-2">PROJECT COST</td>
+                      <td className="p-2 text-right">${totals.projectCost.toFixed(2)}</td>
+                    </tr>
+                    
+                    {/* Final Total */}
+                    <tr className="bg-amber-100 font-bold">
+                      <td className="p-2">MARKUP ({bidData.markupPercent}%)</td>
+                      <td className="p-2 text-right">TOTAL: ${totals.total.toFixed(2)}</td>
+                    </tr>
+                    <tr className="bg-green-100 font-bold">
+                      <td className="p-2">PROFIT</td>
+                      <td className="p-2 text-right">${totals.profit.toFixed(2)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              
+              {/* Edit Controls */}
+              <div className="mt-6 space-y-4">
+                <div className="border-t pt-4">
+                  <h3 className="font-semibold mb-3">Yüzdeleri Düzenle</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                      <Label className="text-xs">Escalation+Overhead (%)</Label>
+                      <Input 
+                        type="number" 
+                        step="0.1"
+                        value={bidData.escalationPercent}
+                        onChange={(e) => setBidData({...bidData, escalationPercent: parseFloat(e.target.value) || 0})}
+                        className="h-8"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Logistics/Management (%)</Label>
+                      <Input 
+                        type="number" 
+                        step="0.1"
+                        value={bidData.logisticsPercent}
+                        onChange={(e) => setBidData({...bidData, logisticsPercent: parseFloat(e.target.value) || 0})}
+                        className="h-8"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Warranty (%)</Label>
+                      <Input 
+                        type="number" 
+                        step="0.1"
+                        value={bidData.warrantyPercent}
+                        onChange={(e) => setBidData({...bidData, warrantyPercent: parseFloat(e.target.value) || 0})}
+                        className="h-8"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Markup/Profit (%)</Label>
+                      <Input 
+                        type="number" 
+                        step="0.1"
+                        value={bidData.markupPercent}
+                        onChange={(e) => setBidData({...bidData, markupPercent: parseFloat(e.target.value) || 0})}
+                        className="h-8"
+                      />
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="border-t pt-4">
+                  <div className="flex justify-between items-center mb-3">
+                    <h3 className="font-semibold">Ek İşçilik Kalemleri</h3>
+                    <Button size="sm" onClick={addCustomLabourItem}>
+                      <Plus size={14} className="mr-1" /> Ekle
+                    </Button>
+                  </div>
+                  
+                  {bidData.customLabourItems.map((item, idx) => (
+                    <div key={idx} className="grid grid-cols-5 gap-2 mb-2">
+                      <Input 
+                        placeholder="İsim"
+                        value={item.name}
+                        onChange={(e) => updateCustomLabourItem(idx, 'name', e.target.value)}
+                        className="h-8"
+                      />
+                      <Input 
+                        type="number"
+                        placeholder="Süre"
+                        value={item.time}
+                        onChange={(e) => updateCustomLabourItem(idx, 'time', parseFloat(e.target.value) || 0)}
+                        className="h-8"
+                      />
+                      <Select value={item.unit} onValueChange={(val) => updateCustomLabourItem(idx, 'unit', val)}>
+                        <SelectTrigger className="h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Hrs">Hrs</SelectItem>
+                          <SelectItem value="Days">Days</SelectItem>
+                          <SelectItem value="Month">Month</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Input 
+                        type="number"
+                        placeholder="Rate ($)"
+                        value={item.rate}
+                        onChange={(e) => updateCustomLabourItem(idx, 'rate', parseFloat(e.target.value) || 0)}
+                        className="h-8"
+                      />
+                      <Button variant="destructive" size="sm" onClick={() => removeCustomLabourItem(idx)}>
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="flex justify-end gap-2 pt-4 border-t">
+                  <Button onClick={saveBidReport} className="bg-green-600 hover:bg-green-700">
+                    💾 Kaydet (Yeni Revizyon)
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+};
+
 // Project Detail Page
 const ProjectDetailPage = () => {
   const { id } = useParams();
