@@ -1347,6 +1347,41 @@ const RaporlarPage = () => {
       return;
     }
     
+    if (!selectedRevision) {
+      toast.error('Lütfen önce bir revizyon seçin veya yeni revizyon oluşturun');
+      return;
+    }
+    
+    try {
+      await axios.put(`${API}/bid-reports/${selectedRevision.id}`, {
+        project_id: selectedProjectId,
+        material_cost: bidData.materialCost,
+        coverings_cost: bidData.coveringsCost,
+        finishes_cost: bidData.finishesCost,
+        hardware_cost: bidData.hardwareCost,
+        shop_labour_time: bidData.shopLabourTime,
+        shop_labour_cost: bidData.shopLabourCost,
+        installation_labour_time: bidData.installationLabourTime,
+        installation_labour_cost: bidData.installationLabourCost,
+        custom_labour_items: bidData.customLabourItems,
+        escalation_overhead_percent: bidData.escalationPercent,
+        logistics_management_percent: bidData.logisticsPercent,
+        warranty_percent: bidData.warrantyPercent,
+        markup_profit_percent: bidData.markupPercent
+      });
+      toast.success('Revizyon güncellendi!');
+      loadBidReports();
+    } catch (error) {
+      toast.error('Güncelleme başarısız');
+    }
+  };
+  
+  const saveAsNewRevision = async () => {
+    if (!selectedProjectId) {
+      toast.error('Lütfen proje seçin');
+      return;
+    }
+    
     try {
       await axios.post(`${API}/bid-reports`, {
         project_id: selectedProjectId,
@@ -1364,10 +1399,11 @@ const RaporlarPage = () => {
         warranty_percent: bidData.warrantyPercent,
         markup_profit_percent: bidData.markupPercent
       });
-      toast.success('Rapor kaydedildi!');
+      toast.success('Yeni revizyon oluşturuldu!');
       loadBidReports();
+      setSelectedRevision(null); // Clear selection after creating new
     } catch (error) {
-      toast.error('Rapor kaydedilemedi');
+      toast.error('Yeni revizyon oluşturulamadı');
     }
   };
   
