@@ -1215,9 +1215,11 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
                 Şablon Olarak Kaydet
               </Button>
             )}
-            <Button size="sm" variant="destructive" onClick={onDelete} data-testid={`delete-component-${component.id}`}>
-              <Trash2 size={14} />
-            </Button>
+            {!hideDelete && (
+              <Button size="sm" variant="destructive" onClick={onDelete} data-testid={`delete-component-${component.id}`}>
+                <Trash2 size={14} />
+              </Button>
+            )}
           </div>
         </div>
       </CardHeader>
