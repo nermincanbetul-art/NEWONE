@@ -983,6 +983,7 @@ const ProjectDetailPage = () => {
 const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate, onDelete, onSaveAsTemplate }) => {
   const [expanded, setExpanded] = useState(false);
   const [partFormOpen, setPartFormOpen] = useState(false);
+  const [editingPartIndex, setEditingPartIndex] = useState(null);
   const [partFormData, setPartFormData] = useState({
     part_category: 'box',
     dimensions: { height: 0, width: 0, depth: 0 },
