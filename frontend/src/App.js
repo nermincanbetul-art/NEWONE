@@ -1068,9 +1068,9 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, onUpdate,
     pvc_edge_length: 0
   });
 
-  // Initialize parts and hardware_list if undefined
-  if (!component.parts) component.parts = [];
-  if (!component.hardware_list) component.hardware_list = [];
+  // Ensure parts and hardware_list are arrays
+  const parts = component.parts || [];
+  const hardwareList = component.hardware_list || [];
     part_category: 'box',
     dimensions: { height: 0, width: 0, depth: 0 },
     has_paint: false,
