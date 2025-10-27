@@ -103,7 +103,7 @@ const Dashboard = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card className="border-amber-200 hover:shadow-lg transition cursor-pointer" onClick={() => navigate('/projeler')} data-testid="dashboard-projects-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-amber-700">
@@ -114,6 +114,19 @@ const Dashboard = () => {
           <CardContent>
             <p className="text-4xl font-bold text-neutral-800">{stats.projects}</p>
             <p className="text-sm text-neutral-600 mt-2">Toplam proje sayısı</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-purple-200 hover:shadow-lg transition cursor-pointer" onClick={() => navigate('/bilesenler')} data-testid="dashboard-templates-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-purple-700">
+              <Boxes size={24} />
+              Bileşenler
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-4xl font-bold text-neutral-800">{stats.templates || 0}</p>
+            <p className="text-sm text-neutral-600 mt-2">Bileşen şablonu</p>
           </CardContent>
         </Card>
 
