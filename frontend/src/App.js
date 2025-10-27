@@ -349,10 +349,20 @@ const MaterialsPage = () => {
           <Card key={material.id} data-testid={`material-card-${material.id}`}>
             <CardHeader>
               <CardTitle className="text-lg">{material.name}</CardTitle>
-              <CardDescription>{material.type} - {material.brand}</CardDescription>
+              <CardDescription>{material.brand}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-2 text-sm">
+                {material.colors && material.colors.length > 0 && (
+                  <div>
+                    <span className="font-semibold">Renkler:</span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {material.colors.map((color, idx) => (
+                        <span key={idx} className="bg-neutral-200 px-2 py-0.5 rounded text-xs">{color}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <p><span className="font-semibold">Tedarikçi:</span> {material.supplier}</p>
                 <p><span className="font-semibold">Fiyat:</span> ${material.unit_price} / {material.unit_type}</p>
               </div>
