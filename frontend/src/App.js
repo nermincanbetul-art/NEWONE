@@ -1104,6 +1104,8 @@ const ProjectDetailPage = () => {
   const [project, setProject] = useState(null);
   const [materials, setMaterials] = useState([]);
   const [hardware, setHardware] = useState([]);
+  const [coverings, setCoverings] = useState([]);
+  const [finishes, setFinishes] = useState([]);
   const [editingWorkItem, setEditingWorkItem] = useState(null);
   const [editingComponent, setEditingComponent] = useState(null);
 
@@ -1111,6 +1113,8 @@ const ProjectDetailPage = () => {
     loadProject();
     loadMaterials();
     loadHardware();
+    loadCoverings();
+    loadFinishes();
   }, [id]);
 
   const loadProject = async () => {
@@ -1137,6 +1141,24 @@ const ProjectDetailPage = () => {
       setHardware(response.data);
     } catch (error) {
       console.error('Hardware load error');
+    }
+  };
+
+  const loadCoverings = async () => {
+    try {
+      const response = await axios.get(`${API}/coverings`);
+      setCoverings(response.data);
+    } catch (error) {
+      console.error('Coverings load error');
+    }
+  };
+
+  const loadFinishes = async () => {
+    try {
+      const response = await axios.get(`${API}/finishes`);
+      setFinishes(response.data);
+    } catch (error) {
+      console.error('Finishes load error');
     }
   };
 
