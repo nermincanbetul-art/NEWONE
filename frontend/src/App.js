@@ -1430,12 +1430,23 @@ const ProjectDetailPage = () => {
   if (!project) return <div>Yükleniyor...</div>;
 
   const totals = calculateTotals();
+  const breakdown = calculateWorkItemBreakdown();
   
   // Calculate labor costs
   const productionLaborCost = (parseFloat(totals.totalProductionHours) * (project.production_hourly_rate || 0)).toFixed(2);
   const assemblyLaborCost = (parseFloat(totals.totalAssemblyHours) * (project.assembly_hourly_rate || 0)).toFixed(2);
   const totalLaborCost = (parseFloat(productionLaborCost) + parseFloat(assemblyLaborCost)).toFixed(2);
   const grandTotalCost = (parseFloat(totals.totalCost) + parseFloat(totalLaborCost)).toFixed(2);
+
+  // Calculate totals from breakdown
+  const totalMaterialCost = breakdown.reduce((sum, item) => sum + item.materialCost, 0);
+  const totalCoveringsCost = breakdown.reduce((sum, item) => sum + item.coveringsCost, 0);
+  const totalFinishesCost = breakdown.reduce((sum, item) => sum + item.finishesCost, 0);
+  const totalHardwareCost = breakdown.reduce((sum, item) => sum + item.hardwareCost, 0);
+  const totalProductionTime = breakdown.reduce((sum, item) => sum + item.productionTime, 0);
+  const totalProductionCost = breakdown.reduce((sum, item) => sum + item.productionCost, 0);
+  const totalAssemblyTime = breakdown.reduce((sum, item) => sum + item.assemblyTime, 0);
+  const totalAssemblyCost = breakdown.reduce((sum, item) => sum + item.assemblyCost, 0);
 
   return (
     <div className="space-y-6">
@@ -1478,6 +1489,62 @@ const ProjectDetailPage = () => {
                 data-testid="assembly-hourly-rate"
               />
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Detailed Cost Breakdown Table */}
+      <Card className="bg-white">
+        <CardHeader>
+          <CardTitle className="text-neutral-800">Detaylı Maliyet Dökümü</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-neutral-100">
+                <tr>
+                  <th className="p-2 text-left">İş Kalemi</th>
+                  <th className="p-2 text-center">Adet</th>
+                  <th className="p-2 text-right">Malzeme</th>
+                  <th className="p-2 text-right">Coverings</th>
+                  <th className="p-2 text-right">Finishes</th>
+                  <th className="p-2 text-right">Donanım</th>
+                  <th className="p-2 text-center">Üretim Saat</th>
+                  <th className="p-2 text-right">Üretim $</th>
+                  <th className="p-2 text-center">Montaj Saat</th>
+                  <th className="p-2 text-right">Montaj $</th>
+                </tr>
+              </thead>
+              <tbody>
+                {breakdown.map((item, idx) => (
+                  <tr key={idx} className="border-b hover:bg-neutral-50">
+                    <td className="p-2 font-medium">{item.name}</td>
+                    <td className="p-2 text-center">{item.quantity}</td>
+                    <td className="p-2 text-right">${item.materialCost.toFixed(2)}</td>
+                    <td className="p-2 text-right">${item.coveringsCost.toFixed(2)}</td>
+                    <td className="p-2 text-right">${item.finishesCost.toFixed(2)}</td>
+                    <td className="p-2 text-right">${item.hardwareCost.toFixed(2)}</td>
+                    <td className="p-2 text-center">{item.productionTime.toFixed(1)}h</td>
+                    <td className="p-2 text-right">${item.productionCost.toFixed(2)}</td>
+                    <td className="p-2 text-center">{item.assemblyTime.toFixed(1)}h</td>
+                    <td className="p-2 text-right">${item.assemblyCost.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot className="bg-amber-100 font-bold">
+                <tr>
+                  <td className="p-2" colSpan="2">TOPLAM</td>
+                  <td className="p-2 text-right">${totalMaterialCost.toFixed(2)}</td>
+                  <td className="p-2 text-right">${totalCoveringsCost.toFixed(2)}</td>
+                  <td className="p-2 text-right">${totalFinishesCost.toFixed(2)}</td>
+                  <td className="p-2 text-right">${totalHardwareCost.toFixed(2)}</td>
+                  <td className="p-2 text-center">{totalProductionTime.toFixed(1)}h</td>
+                  <td className="p-2 text-right">${totalProductionCost.toFixed(2)}</td>
+                  <td className="p-2 text-center">{totalAssemblyTime.toFixed(1)}h</td>
+                  <td className="p-2 text-right">${totalAssemblyCost.toFixed(2)}</td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
         </CardContent>
       </Card>
