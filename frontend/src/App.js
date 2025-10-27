@@ -199,7 +199,7 @@ const MaterialsPage = () => {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
-    name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft'
+    name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft', sheet_size: ''
   });
   const [colorInput, setColorInput] = useState('');
 
