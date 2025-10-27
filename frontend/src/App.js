@@ -223,20 +223,22 @@ const MaterialsPage = () => {
         // Update existing
         await axios.put(`${API}/materials/${editingId}`, {
           ...formData,
-          unit_price: parseFloat(formData.unit_price)
+          unit_price: parseFloat(formData.unit_price),
+          sheet_size: formData.sheet_size ? parseFloat(formData.sheet_size) : null
         });
         toast.success('Malzeme güncellendi');
       } else {
         // Create new
         await axios.post(`${API}/materials`, {
           ...formData,
-          unit_price: parseFloat(formData.unit_price)
+          unit_price: parseFloat(formData.unit_price),
+          sheet_size: formData.sheet_size ? parseFloat(formData.sheet_size) : null
         });
         toast.success('Malzeme eklendi');
       }
       setOpen(false);
       setEditingId(null);
-      setFormData({ name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft' });
+      setFormData({ name: '', colors: [], brand: '', supplier: '', unit_price: '', unit_type: 'sqft', sheet_size: '' });
       setColorInput('');
       loadMaterials();
     } catch (error) {
