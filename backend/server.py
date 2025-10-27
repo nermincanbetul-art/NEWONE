@@ -196,6 +196,14 @@ async def get_hardware():
             hw['created_at'] = datetime.fromisoformat(hw['created_at'])
     return hardware
 
+@api_router.put("/hardware/{hardware_id}", response_model=Hardware)
+async def update_hardware(hardware_id: str, hardware: HardwareCreate):
+    hw_obj = Hardware(id=hardware_id, **hardware.model_dump())
+    doc = hw_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    result = await db.hardware.replace_one({"id": hardware_id}, doc, upsert=True)
+    return hw_obj
+
 @api_router.delete("/hardware/{hardware_id}")
 async def delete_hardware(hardware_id: str):
     result = await db.hardware.delete_one({"id": hardware_id})
