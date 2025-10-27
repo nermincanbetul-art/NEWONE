@@ -239,6 +239,14 @@ async def get_component_template(template_id: str):
         template['created_at'] = datetime.fromisoformat(template['created_at'])
     return template
 
+@api_router.put("/component-templates/{template_id}", response_model=ComponentTemplate)
+async def update_component_template(template_id: str, template: ComponentTemplateCreate):
+    template_obj = ComponentTemplate(id=template_id, **template.model_dump())
+    doc = template_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    result = await db.component_templates.replace_one({"id": template_id}, doc, upsert=True)
+    return template_obj
+
 @api_router.delete("/component-templates/{template_id}")
 async def delete_component_template(template_id: str):
     result = await db.component_templates.delete_one({"id": template_id})
