@@ -2130,6 +2130,7 @@ const ProjectDetailPage = () => {
     return { substrates, coveringsUsage, finishesUsage, hardwareUsage };
   };
 
+  const totals = calculateTotals();
   const materialUsage = calculateMaterialUsage();
   
   // Calculate labor costs
