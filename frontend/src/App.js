@@ -2624,47 +2624,61 @@ const SuppliersPage = () => {
                   </Button>
                 ))}
               </div>
-            </div>
-
-            {/* Products by Category */}
-            {editingSupplier && (
-              <div>
-                <Label className="text-lg font-semibold">📦 Bu Tedarikçinin Ürünleri</Label>
-                <Accordion type="single" collapsible className="mt-2">
-                  {['Materials', 'Hardware', 'Coverings', 'Finishes'].map((category) => {
-                    const products = getProductsBySupplier(editingSupplier.name, category);
-                    if (products.length === 0) return null;
-                    
-                    return (
-                      <AccordionItem key={category} value={category}>
-                        <AccordionTrigger className="text-sm">
-                          {category} ({products.length} ürün)
-                        </AccordionTrigger>
-                        <AccordionContent>
-                          <div className="space-y-1 pl-4">
-                            {products.map((product) => (
-                              <div key={product.id} className="text-sm text-neutral-600 py-1 border-b">
-                                <span className="font-medium">{product.name}</span>
-                                {product.brand && <span className="text-neutral-500"> - {product.brand}</span>}
-                                <span className="text-green-600 ml-2">
-                                  ${product.unit_price?.toFixed(2)}/{product.unit_type}
+              
+              {/* Products by Category - Directly under category buttons */}
+              {editingSupplier && formData.categories.length > 0 && (
+                <Card className="mt-4 bg-amber-50 border-amber-200">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      📦 Bu Tedarikçinin Ürünleri
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <Accordion type="multiple" className="w-full">
+                      {formData.categories.map((category) => {
+                        const products = getProductsBySupplier(editingSupplier.name, category);
+                        
+                        return (
+                          <AccordionItem key={category} value={category} className="border-amber-300">
+                            <AccordionTrigger className="text-sm font-semibold hover:no-underline py-3">
+                              <div className="flex items-center gap-2">
+                                <span className="bg-amber-600 text-white px-3 py-1 rounded text-xs">
+                                  {category}
+                                </span>
+                                <span className="text-neutral-600">
+                                  {products.length} ürün
                                 </span>
                               </div>
-                            ))}
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    );
-                  })}
-                </Accordion>
-                {getProductsBySupplier(editingSupplier.name, 'Materials').length === 0 &&
-                 getProductsBySupplier(editingSupplier.name, 'Hardware').length === 0 &&
-                 getProductsBySupplier(editingSupplier.name, 'Coverings').length === 0 &&
-                 getProductsBySupplier(editingSupplier.name, 'Finishes').length === 0 && (
-                  <p className="text-sm text-neutral-500 italic mt-2">Bu tedarikçiye ait ürün bulunamadı</p>
-                )}
-              </div>
-            )}
+                            </AccordionTrigger>
+                            <AccordionContent>
+                              {products.length > 0 ? (
+                                <div className="space-y-2 pl-4 pt-2">
+                                  {products.map((product) => (
+                                    <div key={product.id} className="text-sm text-neutral-700 py-2 px-3 bg-white rounded border border-amber-200">
+                                      <div className="flex justify-between items-center">
+                                        <div>
+                                          <span className="font-medium">{product.name}</span>
+                                          {product.brand && <span className="text-neutral-500 ml-2">- {product.brand}</span>}
+                                        </div>
+                                        <span className="text-green-600 font-semibold">
+                                          ${product.unit_price?.toFixed(2)}/{product.unit_type}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p className="text-sm text-neutral-500 italic pl-4">Bu kategoride ürün bulunamadı</p>
+                              )}
+                            </AccordionContent>
+                          </AccordionItem>
+                        );
+                      })}
+                    </Accordion>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
 
             <div>
               <div className="flex justify-between items-center mb-2">
