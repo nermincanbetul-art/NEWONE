@@ -3446,6 +3446,11 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
               <Button size="sm" variant="outline" onClick={() => setExpanded(!expanded)} data-testid={`toggle-component-${component.id}`}>
                 {expanded ? 'Daralt' : 'Genişlet'}
               </Button>
+              {onCopy && (
+                <Button size="sm" variant="outline" onClick={onCopy} data-testid={`copy-component-${component.id}`}>
+                  <Copy size={14} />
+                </Button>
+              )}
               {onSaveAsTemplate && (
                 <Button size="sm" variant="outline" onClick={onSaveAsTemplate} data-testid={`save-template-${component.id}`}>
                   Şablon Olarak Kaydet
