@@ -555,31 +555,31 @@ const MaterialsPage = () => {
         </Dialog>
       </div>
 
-      {/* CSV Import/Export Card */}
+      {/* Excel Import/Export Card */}
       <Card className="bg-blue-50 border-blue-200">
         <CardHeader>
-          <CardTitle className="text-base">📁 CSV İçe/Dışa Aktarma</CardTitle>
+          <CardTitle className="text-base">📁 Excel İçe/Dışa Aktarma</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-3">
-            <Button variant="outline" onClick={exportCSV} className="bg-white">
+            <Button variant="outline" onClick={exportExcel} className="bg-white">
               <Download size={16} className="mr-2" />
-              CSV İndir
+              Excel İndir
             </Button>
             <Button variant="outline" onClick={downloadTemplate} className="bg-white">
               <FileText size={16} className="mr-2" />
-              Örnek CSV İndir
+              Örnek Excel İndir
             </Button>
-            <label htmlFor="csv-import-materials" className="cursor-pointer">
-              <Button variant="outline" className="bg-white" type="button" onClick={() => document.getElementById('csv-import-materials').click()}>
+            <label htmlFor="excel-import-materials" className="cursor-pointer">
+              <Button variant="outline" className="bg-white" type="button" onClick={() => document.getElementById('excel-import-materials').click()}>
                 <Plus size={16} className="mr-2" />
-                CSV Yükle
+                Excel Yükle
               </Button>
               <input
-                id="csv-import-materials"
+                id="excel-import-materials"
                 type="file"
-                accept=".csv"
-                onChange={handleCSVImport}
+                accept=".xlsx,.csv"
+                onChange={handleExcelImport}
                 className="hidden"
               />
             </label>
@@ -592,7 +592,7 @@ const MaterialsPage = () => {
         <Dialog open={!!importResult} onOpenChange={() => setImportResult(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>CSV Yükleme Sonucu</DialogTitle>
+              <DialogTitle>Excel Yükleme Sonucu</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <p className="text-green-600 font-semibold">✅ {importResult.added} kayıt eklendi</p>
