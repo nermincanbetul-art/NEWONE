@@ -754,6 +754,121 @@ async def delete_component_template(template_id: str):
         raise HTTPException(status_code=404, detail="Template not found")
     return {"message": "Template deleted"}
 
+@api_router.post("/component-templates/{template_id}/copy", response_model=ComponentTemplate)
+async def copy_component_template(template_id: str):
+    # Get original template
+    template = await db.component_templates.find_one({"id": template_id}, {"_id": 0})
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    
+    # Parse datetime if needed
+    if isinstance(template['created_at'], str):
+        template['created_at'] = datetime.fromisoformat(template['created_at'])
+    
+    # Create new template with copied data
+    new_template = ComponentTemplate(**template)
+    new_template.id = str(uuid.uuid4())  # Generate new ID
+    new_template.name = f"{template['name']} - Kopya"
+    new_template.created_at = datetime.now(timezone.utc)
+    
+    # Insert into database
+    doc = new_template.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.component_templates.insert_one(doc)
+    
+    return new_template
+
+@api_router.post("/components/{component_id}/copy")
+async def copy_component(component_id: str, project_id: str, work_item_id: str):
+    # Get the project
+    project = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Parse datetime
+    if isinstance(project['created_at'], str):
+        project['created_at'] = datetime.fromisoformat(project['created_at'])
+    
+    project_obj = Project(**project)
+    
+    # Find the work item and component
+    work_item_found = None
+    component_found = None
+    for wi in project_obj.work_items:
+        if wi.id == work_item_id:
+            work_item_found = wi
+            for comp in wi.components:
+                if comp.id == component_id:
+                    component_found = comp
+                    break
+            break
+    
+    if not work_item_found:
+        raise HTTPException(status_code=404, detail="Work item not found")
+    if not component_found:
+        raise HTTPException(status_code=404, detail="Component not found")
+    
+    # Create copy of component
+    new_component = Component(**component_found.model_dump())
+    new_component.id = str(uuid.uuid4())
+    new_component.name = f"{component_found.name} - Kopya"
+    new_component.created_at = datetime.now(timezone.utc)
+    
+    # Add to work item
+    work_item_found.components.append(new_component)
+    
+    # Update project in database
+    doc = project_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.projects.replace_one({"id": project_id}, doc)
+    
+    return {"message": "Component copied", "new_component_id": new_component.id}
+
+@api_router.post("/components/{component_id}/parts/{part_index}/copy")
+async def copy_component_part(component_id: str, part_index: int, project_id: str, work_item_id: str):
+    # Get the project
+    project = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Parse datetime
+    if isinstance(project['created_at'], str):
+        project['created_at'] = datetime.fromisoformat(project['created_at'])
+    
+    project_obj = Project(**project)
+    
+    # Find the work item and component
+    component_found = None
+    for wi in project_obj.work_items:
+        if wi.id == work_item_id:
+            for comp in wi.components:
+                if comp.id == component_id:
+                    component_found = comp
+                    break
+            break
+    
+    if not component_found:
+        raise HTTPException(status_code=404, detail="Component not found")
+    
+    if part_index >= len(component_found.parts):
+        raise HTTPException(status_code=404, detail="Part not found")
+    
+    # Get the part to copy
+    part_to_copy = component_found.parts[part_index]
+    
+    # Create copy of part (deep copy sub_parts)
+    new_part = ComponentPart(**part_to_copy.model_dump())
+    
+    # Add to component
+    component_found.parts.append(new_part)
+    
+    # Update project in database
+    doc = project_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.projects.replace_one({"id": project_id}, doc)
+    
+    return {"message": "Part copied", "new_part_index": len(component_found.parts) - 1}
+
 # Project endpoints
 @api_router.post("/projects", response_model=Project)
 async def create_project(project: ProjectCreate):
