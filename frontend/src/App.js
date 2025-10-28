@@ -3566,6 +3566,9 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
                         <Button size="sm" variant="outline" onClick={() => handleEditPart(partIdx)} data-testid={`edit-part-${partIdx}`}>
                           Düzenle
                         </Button>
+                        <Button size="sm" variant="outline" onClick={() => copyPart(partIdx)} data-testid={`copy-part-${partIdx}`}>
+                          <Copy size={12} />
+                        </Button>
                         <Button size="sm" variant="destructive" onClick={() => deletePart(partIdx)} data-testid={`delete-part-${partIdx}`}>
                           <Trash2 size={12} />
                         </Button>
