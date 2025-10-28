@@ -1074,23 +1074,6 @@ const FinishesPage = () => {
     }
   };
 
-  const exportToExcel = () => {
-    const exportData = finishes.map(f => ({
-      'Finish Adı': f.name,
-      'Marka': f.brand,
-      'Tedarikçi': f.supplier,
-      'Birim Fiyat': f.unit_price,
-      'Birim Tipi': f.unit_type,
-      'Renkler': (f.colors || []).join(', ')
-    }));
-    
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Finishes');
-    XLSX.writeFile(wb, `Finishes_${new Date().toISOString().split('T')[0]}.xlsx`);
-    toast.success('Excel dosyası indirildi');
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -1098,19 +1081,14 @@ const FinishesPage = () => {
           <h1 className="text-3xl font-bold text-neutral-800">Finishes</h1>
           <p className="text-neutral-600 mt-1">Finish kütüphanesini yönetin (Vernik, Boya, vb.)</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={exportToExcel} className="bg-green-50 hover:bg-green-100">
-            <Download size={16} className="mr-2" />
-            Excel İndir
-          </Button>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-indigo-600 hover:bg-indigo-700">
-                <Plus size={16} className="mr-2" />
-                Yeni Finish
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-indigo-600 hover:bg-indigo-700">
+              <Plus size={16} className="mr-2" />
+              Yeni Finish
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? 'Finish Düzenle' : 'Yeni Finish Ekle'}</DialogTitle>
             </DialogHeader>
