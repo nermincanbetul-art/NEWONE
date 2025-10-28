@@ -2431,7 +2431,9 @@ const SuppliersPage = () => {
     setFormData({
       name: supplier.name,
       categories: supplier.categories || [],
-      contacts: supplier.contacts.length > 0 ? supplier.contacts : [{ name: '', phone: '', email: '' }],
+      contacts: supplier.contacts.length > 0 
+        ? supplier.contacts.map(c => ({...c, notes: c.notes || ''}))
+        : [{ name: '', phone: '', email: '', notes: '' }],
       address: supplier.address || '',
       notes: supplier.notes || ''
     });
