@@ -605,6 +605,584 @@ class ComponentTemplateAPITester:
                 f"Exception: {str(e)}"
             )
     
+    def test_copy_component_template(self):
+        """Test 7: Copy Component Template - POST /api/component-templates/{template_id}/copy"""
+        print("\n=== Test 7: Copy Component Template ===")
+        
+        if not self.created_template_ids:
+            self.log_test(
+                "Copy Component Template",
+                False,
+                "No template IDs available for testing"
+            )
+            return
+        
+        # First, create a template with complex data to copy
+        complex_template_data = {
+            "name": "Complex Kitchen Cabinet Template",
+            "description": "A comprehensive cabinet template for copying tests",
+            "category": "Cabinet",
+            "parts": [
+                {
+                    "part_category": "box",
+                    "dimensions": {
+                        "height": 36.0,
+                        "width": 24.0,
+                        "depth": 12.0
+                    },
+                    "has_paint": True,
+                    "paint_material_id": "paint-mat-1",
+                    "paint_material_name": "White Paint",
+                    "paint_sqft": 15.5,
+                    "sub_parts": [
+                        {
+                            "name": "side",
+                            "quantity": 2,
+                            "sqft": 6.0,
+                            "material_id": "mat-1",
+                            "material_name": "MDF AGT",
+                            "covering_id": "cov-1",
+                            "covering_name": "White Melamine",
+                            "covering_sqft": 12.0,
+                            "finish_id": "fin-1",
+                            "finish_name": "Satin Finish",
+                            "finish_sqft": 12.0
+                        },
+                        {
+                            "name": "back",
+                            "quantity": 1,
+                            "sqft": 4.0,
+                            "material_id": "mat-1",
+                            "material_name": "MDF AGT"
+                        }
+                    ]
+                }
+            ],
+            "hardware_list": [
+                {
+                    "hardware_id": "hw-1",
+                    "hardware_name": "Soft Close Hinge",
+                    "quantity_per_unit": 2,
+                    "multiplier_field": "doors"
+                },
+                {
+                    "hardware_id": "hw-2",
+                    "hardware_name": "Cabinet Handle",
+                    "quantity_per_unit": 1,
+                    "multiplier_field": "doors"
+                }
+            ],
+            "production_hours": 4.5,
+            "assembly_hours": 2.0
+        }
+        
+        # Create the complex template
+        try:
+            response = requests.post(
+                f"{self.base_url}/component-templates",
+                json=complex_template_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code != 200:
+                self.log_test(
+                    "Copy Template - Setup",
+                    False,
+                    f"Failed to create template for copying: HTTP {response.status_code}"
+                )
+                return
+                
+            original_template = response.json()
+            original_id = original_template['id']
+            self.created_template_ids.append(original_id)
+            
+        except Exception as e:
+            self.log_test(
+                "Copy Template - Setup",
+                False,
+                f"Exception creating template: {str(e)}"
+            )
+            return
+        
+        # Test copying the template
+        try:
+            copy_response = requests.post(f"{self.base_url}/component-templates/{original_id}/copy")
+            
+            if copy_response.status_code == 200:
+                copied_template = copy_response.json()
+                
+                # Verify copy was successful
+                success = True
+                errors = []
+                
+                # Check new UUID was generated
+                if copied_template.get('id') == original_id:
+                    success = False
+                    errors.append("Copied template has same ID as original")
+                elif not copied_template.get('id') or len(copied_template.get('id', '')) != 36:
+                    success = False
+                    errors.append("Copied template doesn't have valid UUID")
+                else:
+                    self.created_template_ids.append(copied_template['id'])
+                
+                # Check "- Kopya" suffix was added
+                expected_name = f"{original_template['name']} - Kopya"
+                if copied_template.get('name') != expected_name:
+                    success = False
+                    errors.append(f"Name suffix incorrect: expected '{expected_name}', got '{copied_template.get('name')}'")
+                
+                # Check all other fields are preserved
+                fields_to_check = ['description', 'parts', 'hardware_list', 'production_hours', 'assembly_hours']
+                for field in fields_to_check:
+                    if copied_template.get(field) != original_template.get(field):
+                        success = False
+                        errors.append(f"Field '{field}' not preserved in copy")
+                
+                # Check sub_parts are deeply copied
+                if len(copied_template.get('parts', [])) > 0 and len(original_template.get('parts', [])) > 0:
+                    copied_sub_parts = copied_template['parts'][0].get('sub_parts', [])
+                    original_sub_parts = original_template['parts'][0].get('sub_parts', [])
+                    
+                    if len(copied_sub_parts) != len(original_sub_parts):
+                        success = False
+                        errors.append("Sub_parts count mismatch in copied template")
+                    else:
+                        for i, (copied_sub, original_sub) in enumerate(zip(copied_sub_parts, original_sub_parts)):
+                            if copied_sub != original_sub:
+                                success = False
+                                errors.append(f"Sub_part {i} not properly copied")
+                                break
+                
+                if success:
+                    self.log_test(
+                        "Copy Component Template - Success",
+                        True,
+                        f"Template copied successfully. New ID: {copied_template['id'][:8]}...",
+                        copied_template
+                    )
+                else:
+                    self.log_test(
+                        "Copy Component Template - Success",
+                        False,
+                        f"Copy validation failed: {'; '.join(errors)}"
+                    )
+                    
+            else:
+                self.log_test(
+                    "Copy Component Template - Success",
+                    False,
+                    f"HTTP {copy_response.status_code}: {copy_response.text}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Copy Component Template - Success",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test copying non-existent template (should return 404)
+        fake_id = str(uuid.uuid4())
+        try:
+            response = requests.post(f"{self.base_url}/component-templates/{fake_id}/copy")
+            
+            if response.status_code == 404:
+                self.log_test(
+                    "Copy Component Template - Non-existent ID",
+                    True,
+                    "Correctly returned 404 for non-existent template"
+                )
+            else:
+                self.log_test(
+                    "Copy Component Template - Non-existent ID",
+                    False,
+                    f"Expected 404, got HTTP {response.status_code}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Copy Component Template - Non-existent ID",
+                False,
+                f"Exception: {str(e)}"
+            )
+    
+    def test_copy_component_and_part(self):
+        """Test 8 & 9: Copy Component and Copy Part within Project"""
+        print("\n=== Test 8 & 9: Copy Component and Copy Part ===")
+        
+        # First create a project with work items and components
+        project_data = {
+            "name": "Test Project for Copy Operations",
+            "description": "Project created for testing copy functionality"
+        }
+        
+        try:
+            # Create project
+            project_response = requests.post(
+                f"{self.base_url}/projects",
+                json=project_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if project_response.status_code != 200:
+                self.log_test(
+                    "Copy Component/Part - Project Setup",
+                    False,
+                    f"Failed to create project: HTTP {project_response.status_code}"
+                )
+                return
+                
+            project = project_response.json()
+            project_id = project['id']
+            
+            # Add work item and component to project
+            work_item = {
+                "id": str(uuid.uuid4()),
+                "name": "Test Work Item",
+                "quantity": 2,
+                "components": [
+                    {
+                        "id": str(uuid.uuid4()),
+                        "name": "Test Component for Copying",
+                        "parts": [
+                            {
+                                "part_category": "box",
+                                "dimensions": {
+                                    "height": 30.0,
+                                    "width": 20.0,
+                                    "depth": 10.0
+                                },
+                                "has_paint": True,
+                                "paint_material_id": "paint-1",
+                                "paint_material_name": "Blue Paint",
+                                "paint_sqft": 10.0,
+                                "sub_parts": [
+                                    {
+                                        "name": "front",
+                                        "quantity": 1,
+                                        "sqft": 4.17,
+                                        "material_id": "mat-1",
+                                        "material_name": "MDF AGT",
+                                        "covering_id": "cov-1",
+                                        "covering_name": "White Melamine",
+                                        "covering_sqft": 8.34,
+                                        "covering_edge_length_feet": 5.0
+                                    },
+                                    {
+                                        "name": "side",
+                                        "quantity": 2,
+                                        "sqft": 2.08,
+                                        "material_id": "mat-1",
+                                        "material_name": "MDF AGT"
+                                    }
+                                ]
+                            },
+                            {
+                                "part_category": "door",
+                                "dimensions": {
+                                    "height": 28.0,
+                                    "width": 18.0,
+                                    "depth": 0.75
+                                },
+                                "has_paint": False,
+                                "paint_sqft": 0,
+                                "sub_parts": [
+                                    {
+                                        "name": "door_panel",
+                                        "quantity": 1,
+                                        "sqft": 3.5,
+                                        "material_id": "mat-2",
+                                        "material_name": "Melamin Egger",
+                                        "finish_id": "fin-1",
+                                        "finish_name": "Gloss Finish",
+                                        "finish_sqft": 7.0
+                                    }
+                                ]
+                            }
+                        ],
+                        "hardware_list": [
+                            {
+                                "hardware_id": "hw-1",
+                                "hardware_name": "Door Hinge",
+                                "quantity_per_unit": 3,
+                                "multiplier_field": "doors"
+                            }
+                        ],
+                        "production_hours": 3.0,
+                        "assembly_hours": 1.5,
+                        "created_at": datetime.now().isoformat()
+                    }
+                ],
+                "created_at": datetime.now().isoformat()
+            }
+            
+            project['work_items'] = [work_item]
+            
+            # Update project with work item and component
+            update_response = requests.put(
+                f"{self.base_url}/projects/{project_id}",
+                json=project,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if update_response.status_code != 200:
+                self.log_test(
+                    "Copy Component/Part - Project Update",
+                    False,
+                    f"Failed to update project: HTTP {update_response.status_code}"
+                )
+                return
+            
+            work_item_id = work_item['id']
+            component_id = work_item['components'][0]['id']
+            original_component_name = work_item['components'][0]['name']
+            
+            # Test 8: Copy Component
+            try:
+                copy_component_response = requests.post(
+                    f"{self.base_url}/components/{component_id}/copy?project_id={project_id}&work_item_id={work_item_id}"
+                )
+                
+                if copy_component_response.status_code == 200:
+                    copy_result = copy_component_response.json()
+                    
+                    # Verify the component was copied
+                    verify_project_response = requests.get(f"{self.base_url}/projects/{project_id}")
+                    if verify_project_response.status_code == 200:
+                        updated_project = verify_project_response.json()
+                        work_item_components = updated_project['work_items'][0]['components']
+                        
+                        if len(work_item_components) == 2:  # Original + copied
+                            copied_component = None
+                            for comp in work_item_components:
+                                if comp['id'] != component_id:
+                                    copied_component = comp
+                                    break
+                            
+                            if copied_component:
+                                success = True
+                                errors = []
+                                
+                                # Check new UUID was generated
+                                if copied_component['id'] == component_id:
+                                    success = False
+                                    errors.append("Copied component has same ID as original")
+                                
+                                # Check "- Kopya" suffix was added
+                                expected_name = f"{original_component_name} - Kopya"
+                                if copied_component['name'] != expected_name:
+                                    success = False
+                                    errors.append(f"Component name suffix incorrect: expected '{expected_name}', got '{copied_component['name']}'")
+                                
+                                # Check parts and hardware are preserved
+                                original_component = work_item['components'][0]
+                                if len(copied_component['parts']) != len(original_component['parts']):
+                                    success = False
+                                    errors.append("Parts count mismatch in copied component")
+                                
+                                if len(copied_component['hardware_list']) != len(original_component['hardware_list']):
+                                    success = False
+                                    errors.append("Hardware list count mismatch in copied component")
+                                
+                                if success:
+                                    self.log_test(
+                                        "Copy Component - Success",
+                                        True,
+                                        f"Component copied successfully. New ID: {copied_component['id'][:8]}...",
+                                        copy_result
+                                    )
+                                else:
+                                    self.log_test(
+                                        "Copy Component - Success",
+                                        False,
+                                        f"Component copy validation failed: {'; '.join(errors)}"
+                                    )
+                            else:
+                                self.log_test(
+                                    "Copy Component - Success",
+                                    False,
+                                    "Could not find copied component in project"
+                                )
+                        else:
+                            self.log_test(
+                                "Copy Component - Success",
+                                False,
+                                f"Expected 2 components after copy, found {len(work_item_components)}"
+                            )
+                    else:
+                        self.log_test(
+                            "Copy Component - Success",
+                            False,
+                            "Failed to verify copied component"
+                        )
+                else:
+                    self.log_test(
+                        "Copy Component - Success",
+                        False,
+                        f"HTTP {copy_component_response.status_code}: {copy_component_response.text}"
+                    )
+                    
+            except Exception as e:
+                self.log_test(
+                    "Copy Component - Success",
+                    False,
+                    f"Exception: {str(e)}"
+                )
+            
+            # Test 9: Copy Part
+            try:
+                part_index = 0  # Copy first part
+                copy_part_response = requests.post(
+                    f"{self.base_url}/components/{component_id}/parts/{part_index}/copy?project_id={project_id}&work_item_id={work_item_id}"
+                )
+                
+                if copy_part_response.status_code == 200:
+                    copy_part_result = copy_part_response.json()
+                    
+                    # Verify the part was copied
+                    verify_project_response = requests.get(f"{self.base_url}/projects/{project_id}")
+                    if verify_project_response.status_code == 200:
+                        updated_project = verify_project_response.json()
+                        original_component = None
+                        
+                        # Find the original component
+                        for comp in updated_project['work_items'][0]['components']:
+                            if comp['id'] == component_id:
+                                original_component = comp
+                                break
+                        
+                        if original_component and len(original_component['parts']) == 3:  # Original 2 + copied 1
+                            copied_part = original_component['parts'][2]  # Last part should be the copy
+                            original_part = original_component['parts'][0]  # First part was copied
+                            
+                            success = True
+                            errors = []
+                            
+                            # Check part data is preserved (deep copy of sub_parts)
+                            if copied_part['part_category'] != original_part['part_category']:
+                                success = False
+                                errors.append("Part category not preserved in copy")
+                            
+                            if copied_part['dimensions'] != original_part['dimensions']:
+                                success = False
+                                errors.append("Part dimensions not preserved in copy")
+                            
+                            if len(copied_part['sub_parts']) != len(original_part['sub_parts']):
+                                success = False
+                                errors.append("Sub_parts count mismatch in copied part")
+                            else:
+                                # Check sub_parts are deeply copied
+                                for i, (copied_sub, original_sub) in enumerate(zip(copied_part['sub_parts'], original_part['sub_parts'])):
+                                    if copied_sub != original_sub:
+                                        success = False
+                                        errors.append(f"Sub_part {i} not properly copied")
+                                        break
+                            
+                            if success:
+                                self.log_test(
+                                    "Copy Part - Success",
+                                    True,
+                                    f"Part copied successfully. New part index: {copy_part_result.get('new_part_index')}",
+                                    copy_part_result
+                                )
+                            else:
+                                self.log_test(
+                                    "Copy Part - Success",
+                                    False,
+                                    f"Part copy validation failed: {'; '.join(errors)}"
+                                )
+                        else:
+                            parts_count = len(original_component['parts']) if original_component else 0
+                            self.log_test(
+                                "Copy Part - Success",
+                                False,
+                                f"Expected 3 parts after copy, found {parts_count}"
+                            )
+                    else:
+                        self.log_test(
+                            "Copy Part - Success",
+                            False,
+                            "Failed to verify copied part"
+                        )
+                else:
+                    self.log_test(
+                        "Copy Part - Success",
+                        False,
+                        f"HTTP {copy_part_response.status_code}: {copy_part_response.text}"
+                    )
+                    
+            except Exception as e:
+                self.log_test(
+                    "Copy Part - Success",
+                    False,
+                    f"Exception: {str(e)}"
+                )
+            
+            # Test error cases
+            # Test copying component with non-existent IDs
+            fake_component_id = str(uuid.uuid4())
+            try:
+                response = requests.post(
+                    f"{self.base_url}/components/{fake_component_id}/copy?project_id={project_id}&work_item_id={work_item_id}"
+                )
+                
+                if response.status_code == 404:
+                    self.log_test(
+                        "Copy Component - Non-existent Component ID",
+                        True,
+                        "Correctly returned 404 for non-existent component"
+                    )
+                else:
+                    self.log_test(
+                        "Copy Component - Non-existent Component ID",
+                        False,
+                        f"Expected 404, got HTTP {response.status_code}"
+                    )
+            except Exception as e:
+                self.log_test(
+                    "Copy Component - Non-existent Component ID",
+                    False,
+                    f"Exception: {str(e)}"
+                )
+            
+            # Test copying part with invalid part index
+            try:
+                response = requests.post(
+                    f"{self.base_url}/components/{component_id}/parts/999/copy?project_id={project_id}&work_item_id={work_item_id}"
+                )
+                
+                if response.status_code == 404:
+                    self.log_test(
+                        "Copy Part - Invalid Part Index",
+                        True,
+                        "Correctly returned 404 for invalid part index"
+                    )
+                else:
+                    self.log_test(
+                        "Copy Part - Invalid Part Index",
+                        False,
+                        f"Expected 404, got HTTP {response.status_code}"
+                    )
+            except Exception as e:
+                self.log_test(
+                    "Copy Part - Invalid Part Index",
+                    False,
+                    f"Exception: {str(e)}"
+                )
+            
+            # Cleanup project
+            try:
+                requests.delete(f"{self.base_url}/projects/{project_id}")
+            except:
+                pass
+                
+        except Exception as e:
+            self.log_test(
+                "Copy Component/Part - Setup",
+                False,
+                f"Exception during setup: {str(e)}"
+            )
+
     def cleanup_test_data(self):
         """Clean up created test data"""
         print("\n=== Cleanup Test Data ===")
