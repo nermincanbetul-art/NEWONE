@@ -1122,12 +1122,15 @@ const FinishesPage = () => {
 // Hardware Page
 const HardwarePage = () => {
   const [hardware, setHardware] = useState([]);
+  const [suppliers, setSuppliers] = useState([]);
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
     name: '', colors: [], brand: '', unit_type: 'adet', unit_price: '', supplier: ''
   });
   const [colorInput, setColorInput] = useState('');
+  const [quickSupplierOpen, setQuickSupplierOpen] = useState(false);
+  const [quickSupplierName, setQuickSupplierName] = useState('');
   
   // Filters
   const [filterSupplier, setFilterSupplier] = useState('');
@@ -1136,6 +1139,7 @@ const HardwarePage = () => {
 
   useEffect(() => {
     loadHardware();
+    loadSuppliers();
   }, []);
 
   const loadHardware = async () => {
@@ -1144,6 +1148,35 @@ const HardwarePage = () => {
       setHardware(response.data);
     } catch (error) {
       toast.error('Donanımlar yüklenemedi');
+    }
+  };
+
+  const loadSuppliers = async () => {
+    try {
+      const response = await axios.get(`${API}/suppliers`);
+      setSuppliers(response.data);
+    } catch (error) {
+      console.error('Suppliers load error');
+    }
+  };
+
+  const handleQuickSupplierCreate = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post(`${API}/suppliers`, {
+        name: quickSupplierName,
+        categories: ['Hardware'],
+        contacts: [],
+        address: '',
+        notes: ''
+      });
+      toast.success('Tedarikçi eklendi');
+      setQuickSupplierOpen(false);
+      setQuickSupplierName('');
+      await loadSuppliers();
+      setFormData({ ...formData, supplier: response.data.name });
+    } catch (error) {
+      toast.error('Tedarikçi eklenemedi');
     }
   };
   
