@@ -2030,6 +2030,238 @@ const RaporlarPage = () => {
   );
 };
 
+// Ayarlar (Settings) Page - Time Calculation Coefficients
+const AyarlarPage = () => {
+  const [coefficients, setCoefficients] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadCoefficients();
+  }, []);
+
+  const loadCoefficients = async () => {
+    try {
+      const response = await axios.get(`${API}/time-coefficients`);
+      setCoefficients(response.data);
+      setLoading(false);
+    } catch (error) {
+      toast.error('Katsayılar yüklenemedi');
+      setLoading(false);
+    }
+  };
+
+  const updateCoefficient = (field, value) => {
+    setCoefficients({ ...coefficients, [field]: value });
+  };
+
+  const updateComplexity = (category, type, value) => {
+    const field = type === 'fab' ? 'fab_complexity' : 'inst_complexity';
+    setCoefficients({
+      ...coefficients,
+      [field]: { ...coefficients[field], [category]: parseFloat(value) }
+    });
+  };
+
+  const updateSiteCondition = (condition, value) => {
+    setCoefficients({
+      ...coefficients,
+      site_conditions: { ...coefficients.site_conditions, [condition]: parseFloat(value) }
+    });
+  };
+
+  const handleSave = async () => {
+    try {
+      await axios.put(`${API}/time-coefficients`, coefficients);
+      toast.success('Katsayılar kaydedildi!');
+    } catch (error) {
+      toast.error('Kaydetme hatası');
+    }
+  };
+
+  if (loading) return <div>Yükleniyor...</div>;
+  if (!coefficients) return <div>Katsayılar yüklenemedi</div>;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-neutral-800">Zaman Hesaplama Ayarları</h1>
+        <p className="text-neutral-600 mt-1">Otomatik üretim ve montaj zamanı hesaplama katsayıları</p>
+      </div>
+
+      {/* Fabrication Coefficients */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-blue-900">Üretim (Fabrication) Katsayıları</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div>
+                <Label>Uzunluk Katsayısı (saat/feet)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={coefficients.fab_length_coef}
+                  onChange={(e) => updateCoefficient('fab_length_coef', parseFloat(e.target.value))}
+                />
+              </div>
+              <div>
+                <Label>Genişlik Katsayısı (saat/feet)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={coefficients.fab_width_coef}
+                  onChange={(e) => updateCoefficient('fab_width_coef', parseFloat(e.target.value))}
+                />
+              </div>
+              <div>
+                <Label>Yükseklik Katsayısı (saat/feet)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={coefficients.fab_height_coef}
+                  onChange={(e) => updateCoefficient('fab_height_coef', parseFloat(e.target.value))}
+                />
+              </div>
+              <div>
+                <Label>Temel Hazırlık Süresi (saat)</Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  value={coefficients.fab_base_time}
+                  onChange={(e) => updateCoefficient('fab_base_time', parseFloat(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-3">Parça Karmaşıklık Çarpanları</h3>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {Object.entries(coefficients.fab_complexity).map(([category, value]) => (
+                  <div key={category}>
+                    <Label className="text-xs capitalize">{category}</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={value}
+                      onChange={(e) => updateComplexity(category, 'fab', e.target.value)}
+                      className="h-8"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Installation Coefficients */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-green-900">Montaj (Installation) Katsayıları</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div>
+                <Label>Uzunluk Katsayısı (saat/feet)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={coefficients.inst_length_coef}
+                  onChange={(e) => updateCoefficient('inst_length_coef', parseFloat(e.target.value))}
+                />
+              </div>
+              <div>
+                <Label>Genişlik Katsayısı (saat/feet)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={coefficients.inst_width_coef}
+                  onChange={(e) => updateCoefficient('inst_width_coef', parseFloat(e.target.value))}
+                />
+              </div>
+              <div>
+                <Label>Yükseklik Katsayısı (saat/feet)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={coefficients.inst_height_coef}
+                  onChange={(e) => updateCoefficient('inst_height_coef', parseFloat(e.target.value))}
+                />
+              </div>
+              <div>
+                <Label>Temel Hazırlık Süresi (saat)</Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  value={coefficients.inst_base_time}
+                  onChange={(e) => updateCoefficient('inst_base_time', parseFloat(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-3">Parça Karmaşıklık Çarpanları</h3>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {Object.entries(coefficients.inst_complexity).map(([category, value]) => (
+                  <div key={category}>
+                    <Label className="text-xs capitalize">{category}</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={value}
+                      onChange={(e) => updateComplexity(category, 'inst', e.target.value)}
+                      className="h-8"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-3">Saha Koşulu Çarpanları</h3>
+              <div className="grid grid-cols-3 gap-3">
+                {Object.entries(coefficients.site_conditions).map(([condition, value]) => (
+                  <div key={condition}>
+                    <Label className="text-xs capitalize">{condition}</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={value}
+                      onChange={(e) => updateSiteCondition(condition, e.target.value)}
+                      className="h-8"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Info Card */}
+      <Card className="bg-amber-50 border-amber-200">
+        <CardContent className="pt-6">
+          <h3 className="font-semibold mb-2">📋 Nasıl Çalışır?</h3>
+          <div className="text-sm space-y-2 text-neutral-700">
+            <p><strong>Üretim Zamanı:</strong> (Uzunluk×Katsayı + Genişlik×Katsayı + Yükseklik×Katsayı + Temel Süre) × Karmaşıklık Çarpanı</p>
+            <p><strong>Montaj Zamanı:</strong> (Uzunluk×Katsayı + Genişlik×Katsayı + Yükseklik×Katsayı + Temel Süre) × Karmaşıklık Çarpanı × Saha Koşulu</p>
+            <p className="text-xs italic">Örnek: 24" W × 36" H × 12" D Box → Üretim: 2.6 saat, Montaj: 1.75 saat</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Save Button */}
+      <div className="flex justify-end">
+        <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700" size="lg">
+          💾 Katsayıları Kaydet
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 // Project Detail Page
 const ProjectDetailPage = () => {
   const { id } = useParams();
