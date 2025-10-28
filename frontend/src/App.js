@@ -3769,26 +3769,49 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
             </TabsContent>
 
             <TabsContent value="time">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Üretim Süresi (saat)</Label>
-                  <Input
-                    type="number"
-                    step="0.1"
-                    value={component.production_hours}
-                    onChange={(e) => onUpdate({ production_hours: parseFloat(e.target.value) })}
-                    data-testid={`production-hours-${component.id}`}
-                  />
+              <div className="space-y-4">
+                {/* Auto Calculate Button */}
+                <div className="bg-gradient-to-r from-blue-50 to-green-50 p-4 rounded-lg border border-blue-200">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold text-neutral-800">🤖 Otomatik Zaman Hesaplama</h3>
+                      <p className="text-xs text-neutral-600 mt-1">
+                        Parça ölçülerine göre üretim ve montaj süresini otomatik hesaplar
+                      </p>
+                    </div>
+                    <Button 
+                      onClick={autoCalculateTime}
+                      className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
+                      disabled={!parts || parts.length === 0}
+                    >
+                      <Calculator size={16} className="mr-2" />
+                      Otomatik Hesapla
+                    </Button>
+                  </div>
                 </div>
-                <div>
-                  <Label>Montaj Süresi (saat)</Label>
-                  <Input
-                    type="number"
-                    step="0.1"
-                    value={component.assembly_hours}
-                    onChange={(e) => onUpdate({ assembly_hours: parseFloat(e.target.value) })}
-                    data-testid={`assembly-hours-${component.id}`}
-                  />
+
+                {/* Manual Input */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Üretim Süresi (saat)</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={component.production_hours}
+                      onChange={(e) => onUpdate({ production_hours: parseFloat(e.target.value) })}
+                      data-testid={`production-hours-${component.id}`}
+                    />
+                  </div>
+                  <div>
+                    <Label>Montaj Süresi (saat)</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      value={component.assembly_hours}
+                      onChange={(e) => onUpdate({ assembly_hours: parseFloat(e.target.value) })}
+                      data-testid={`assembly-hours-${component.id}`}
+                    />
+                  </div>
                 </div>
               </div>
             </TabsContent>
