@@ -2386,18 +2386,23 @@ const RaporlarPage = () => {
 // Suppliers Page (Tedarikçiler)
 const SuppliersPage = () => {
   const [suppliers, setSuppliers] = useState([]);
+  const [materials, setMaterials] = useState([]);
+  const [hardware, setHardware] = useState([]);
+  const [coverings, setCoverings] = useState([]);
+  const [finishes, setFinishes] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     categories: [],
-    contacts: [{ name: '', phone: '', email: '' }],
+    contacts: [{ name: '', phone: '', email: '', notes: '' }],
     address: '',
     notes: ''
   });
 
   useEffect(() => {
     loadSuppliers();
+    loadProducts();
   }, []);
 
   const loadSuppliers = async () => {
@@ -2406,6 +2411,23 @@ const SuppliersPage = () => {
       setSuppliers(response.data);
     } catch (error) {
       toast.error('Tedarikçiler yüklenemedi');
+    }
+  };
+
+  const loadProducts = async () => {
+    try {
+      const [materialsRes, hardwareRes, coveringsRes, finishesRes] = await Promise.all([
+        axios.get(`${API}/materials`),
+        axios.get(`${API}/hardware`),
+        axios.get(`${API}/coverings`),
+        axios.get(`${API}/finishes`)
+      ]);
+      setMaterials(materialsRes.data);
+      setHardware(hardwareRes.data);
+      setCoverings(coveringsRes.data);
+      setFinishes(finishesRes.data);
+    } catch (error) {
+      console.error('Products load error');
     }
   };
 
