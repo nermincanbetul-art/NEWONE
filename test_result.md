@@ -220,6 +220,18 @@ backend:
           comment: "✅ COMPREHENSIVE TESTING PASSED: DELETE endpoint works perfectly. Successfully deletes existing templates and properly returns 404 for non-existent templates. Verified deletion by attempting to retrieve deleted templates."
 
 frontend:
+  - task: "Suppliers Page (Tedarikçiler)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Created SuppliersPage with CRUD interface. Features: supplier cards showing name, categories, contacts, address, notes; add/edit dialog with dynamic contact form (multiple contacts can be added); category multi-select with toggle buttons; delete confirmation. Added to menu and routes."
+
   - task: "Component Template Copy Button"
     implemented: true
     working: "NA"
