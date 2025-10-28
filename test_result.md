@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Complete the implementation of two-dialog system for component template management: 1) Quick Create Dialog - add new template with just a name, 2) Detailed Edit Dialog - edit template's parts, materials, and hardware later. The user wants to first create a template by just entering its name, and then edit its content in detail later."
+user_problem_statement: "Implement comprehensive copy functionality for the Kitchen Millwork Management System. Users should be able to copy: 1) Component Templates from the library, 2) Components within projects, 3) Parts within components. All copied items should have '- Kopya' suffix added to their names."
 
 backend:
   - task: "Component Template PUT endpoint"
