@@ -3832,7 +3832,7 @@ const ComponentTemplatesPage = () => {
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
-  const [quickFormData, setQuickFormData] = useState({ name: '', description: '', category: 'Cabinet' });
+  const [quickFormData, setQuickFormData] = useState({ name: '', description: '' });
 
   useEffect(() => {
     loadTemplates();
