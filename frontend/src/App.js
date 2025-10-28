@@ -398,7 +398,32 @@ const MaterialsPage = () => {
               </div>
               <div>
                 <Label>Tedarikçi</Label>
-                <Input value={formData.supplier} onChange={(e) => setFormData({...formData, supplier: e.target.value})} required data-testid="material-supplier-input" />
+                <div className="flex gap-2">
+                  <Select 
+                    value={formData.supplier} 
+                    onValueChange={(val) => {
+                      if (val === '__create_new__') {
+                        setQuickSupplierOpen(true);
+                      } else {
+                        setFormData({...formData, supplier: val});
+                      }
+                    }}
+                  >
+                    <SelectTrigger data-testid="material-supplier-select" className="flex-1">
+                      <SelectValue placeholder="Tedarikçi seçin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__create_new__" className="text-green-600 font-semibold">
+                        + Yeni Tedarikçi Ekle
+                      </SelectItem>
+                      {suppliers.map((supplier) => (
+                        <SelectItem key={supplier.id} value={supplier.name}>
+                          {supplier.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div>
                 <Label>Birim Fiyat ($)</Label>
