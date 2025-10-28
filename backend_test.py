@@ -1211,6 +1211,8 @@ class ComponentTemplateAPITester:
         self.test_update_template_full_edit()
         self.test_delete_template()
         self.test_edge_cases()
+        self.test_copy_component_template()
+        self.test_copy_component_and_part()
         
         # Summary
         print("\n" + "=" * 80)
