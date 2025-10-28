@@ -462,6 +462,35 @@ const MaterialsPage = () => {
             </form>
           </DialogContent>
         </Dialog>
+
+        {/* Quick Supplier Create Dialog */}
+        <Dialog open={quickSupplierOpen} onOpenChange={setQuickSupplierOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Hızlı Tedarikçi Ekle</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleQuickSupplierCreate} className="space-y-4">
+              <div>
+                <Label>Tedarikçi Adı</Label>
+                <Input
+                  value={quickSupplierName}
+                  onChange={(e) => setQuickSupplierName(e.target.value)}
+                  placeholder="Firma adı"
+                  required
+                  autoFocus
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" onClick={() => setQuickSupplierOpen(false)} className="flex-1">
+                  İptal
+                </Button>
+                <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700">
+                  Ekle
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Filters */}
