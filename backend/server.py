@@ -115,6 +115,7 @@ class SupplierContact(BaseModel):
     name: str = ""
     phone: str = ""
     email: str = ""
+    notes: str = ""  # Kişiye özel notlar
 
 class Supplier(BaseModel):
     model_config = ConfigDict(extra="ignore")
