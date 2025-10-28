@@ -166,7 +166,6 @@ class ComponentTemplate(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
     description: str = ""
-    category: str = "Cabinet"  # Cabinet, Door, Drawer, etc.
     parts: List[ComponentPart]
     hardware_list: List[ComponentHardware]
     production_hours: float
@@ -176,7 +175,6 @@ class ComponentTemplate(BaseModel):
 class ComponentTemplateCreate(BaseModel):
     name: str
     description: str = ""
-    category: str = "Cabinet"
     parts: List[ComponentPart]
     hardware_list: List[ComponentHardware]
     production_hours: float
