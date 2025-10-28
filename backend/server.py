@@ -395,64 +395,121 @@ async def delete_material(material_id: str):
 
 @api_router.post("/materials/csv-import")
 async def import_materials_csv(file: UploadFile = File(...)):
-    if not file.filename.endswith('.csv'):
-        raise HTTPException(status_code=400, detail="File must be CSV")
+    if not file.filename.endswith(('.csv', '.xlsx')):
+        raise HTTPException(status_code=400, detail="File must be CSV or XLSX")
     
     content = await file.read()
-    decoded = content.decode('utf-8-sig')  # Handle BOM
-    csv_reader = csv.DictReader(io.StringIO(decoded))
     
     added = 0
     updated = 0
     errors = []
     
-    for row_num, row in enumerate(csv_reader, start=2):
-        try:
-            name = row.get('name', '').strip()
-            brand = row.get('brand', '').strip()
-            supplier = row.get('supplier', '').strip()
+    try:
+        if file.filename.endswith('.xlsx'):
+            # Excel import
+            from openpyxl import load_workbook
+            wb = load_workbook(filename=BytesIO(content))
+            ws = wb.active
             
-            if not name or not brand or not supplier:
-                errors.append(f"Row {row_num}: Missing required fields (name, brand, supplier)")
-                continue
+            # Get headers from first row
+            headers = [cell.value for cell in ws[1]]
             
-            # Check if exists (name + brand + supplier match)
-            existing = await db.materials.find_one({
-                "name": name,
-                "brand": brand,
-                "supplier": supplier
-            })
+            for row_num, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+                try:
+                    row_data = dict(zip(headers, row))
+                    
+                    name = str(row_data.get('name', '')).strip()
+                    brand = str(row_data.get('brand', '')).strip()
+                    supplier = str(row_data.get('supplier', '')).strip()
+                    
+                    if not name or not brand or not supplier:
+                        errors.append(f"Row {row_num}: Missing required fields")
+                        continue
+                    
+                    existing = await db.materials.find_one({
+                        "name": name,
+                        "brand": brand,
+                        "supplier": supplier
+                    })
+                    
+                    colors_str = str(row_data.get('colors', '')).strip()
+                    colors = [c.strip() for c in colors_str.split(',') if c.strip()] if colors_str else []
+                    
+                    material_data = {
+                        "name": name,
+                        "brand": brand,
+                        "supplier": supplier,
+                        "unit_price": float(row_data.get('unit_price', 0)),
+                        "unit_type": str(row_data.get('unit_type', 'sqft')).strip(),
+                        "colors": colors,
+                        "sheet_size": str(row_data.get('sheet_size', '')).strip()
+                    }
+                    
+                    if existing:
+                        await db.materials.update_one(
+                            {"id": existing['id']},
+                            {"$set": material_data}
+                        )
+                        updated += 1
+                    else:
+                        material_data['id'] = str(uuid.uuid4())
+                        material_data['created_at'] = datetime.now(timezone.utc).isoformat()
+                        await db.materials.insert_one(material_data)
+                        added += 1
+                        
+                except Exception as e:
+                    errors.append(f"Row {row_num}: {str(e)}")
+        else:
+            # CSV import
+            decoded = content.decode('utf-8-sig')
+            csv_reader = csv.DictReader(io.StringIO(decoded))
             
-            # Parse colors
-            colors_str = row.get('colors', '').strip()
-            colors = [c.strip() for c in colors_str.split(',') if c.strip()] if colors_str else []
-            
-            material_data = {
-                "name": name,
-                "brand": brand,
-                "supplier": supplier,
-                "unit_price": float(row.get('unit_price', 0)),
-                "unit_type": row.get('unit_type', 'sqft').strip(),
-                "colors": colors,
-                "sheet_size": row.get('sheet_size', '').strip()
-            }
-            
-            if existing:
-                # Update
-                await db.materials.update_one(
-                    {"id": existing['id']},
-                    {"$set": material_data}
-                )
-                updated += 1
-            else:
-                # Add new
-                material_data['id'] = str(uuid.uuid4())
-                material_data['created_at'] = datetime.now(timezone.utc).isoformat()
-                await db.materials.insert_one(material_data)
-                added += 1
-                
-        except Exception as e:
-            errors.append(f"Row {row_num}: {str(e)}")
+            for row_num, row in enumerate(csv_reader, start=2):
+                try:
+                    name = row.get('name', '').strip()
+                    brand = row.get('brand', '').strip()
+                    supplier = row.get('supplier', '').strip()
+                    
+                    if not name or not brand or not supplier:
+                        errors.append(f"Row {row_num}: Missing required fields")
+                        continue
+                    
+                    existing = await db.materials.find_one({
+                        "name": name,
+                        "brand": brand,
+                        "supplier": supplier
+                    })
+                    
+                    colors_str = row.get('colors', '').strip()
+                    colors = [c.strip() for c in colors_str.split(',') if c.strip()] if colors_str else []
+                    
+                    material_data = {
+                        "name": name,
+                        "brand": brand,
+                        "supplier": supplier,
+                        "unit_price": float(row.get('unit_price', 0)),
+                        "unit_type": row.get('unit_type', 'sqft').strip(),
+                        "colors": colors,
+                        "sheet_size": row.get('sheet_size', '').strip()
+                    }
+                    
+                    if existing:
+                        await db.materials.update_one(
+                            {"id": existing['id']},
+                            {"$set": material_data}
+                        )
+                        updated += 1
+                    else:
+                        material_data['id'] = str(uuid.uuid4())
+                        material_data['created_at'] = datetime.now(timezone.utc).isoformat()
+                        await db.materials.insert_one(material_data)
+                        added += 1
+                        
+                except Exception as e:
+                    errors.append(f"Row {row_num}: {str(e)}")
+    
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"File processing error: {str(e)}")
     
     return {
         "added": added,
