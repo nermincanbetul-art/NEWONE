@@ -267,9 +267,9 @@ const MaterialsPage = () => {
   };
   
   // Get unique values for filters
-  const uniqueSuppliers = [...new Set(materials.map(m => m.supplier))];
-  const uniqueNames = [...new Set(materials.map(m => m.name))];
-  const uniqueColors = [...new Set(materials.flatMap(m => m.colors || []))];
+  const uniqueSuppliers = [...new Set(materials.map(m => m.supplier).filter(s => s && s.trim() !== ''))];
+  const uniqueNames = [...new Set(materials.map(m => m.name).filter(n => n && n.trim() !== ''))];
+  const uniqueColors = [...new Set(materials.flatMap(m => m.colors || []).filter(c => c && c.trim() !== ''))];
   
   // Filter materials
   const filteredMaterials = materials.filter(material => {
