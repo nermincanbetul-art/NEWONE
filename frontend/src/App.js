@@ -4047,20 +4047,6 @@ const TemplateEditorForm = ({ template, materials, hardware, coverings, finishes
             data-testid="template-name-input"
           />
         </div>
-        <div>
-          <Label>Kategori</Label>
-          <Select value={template.category} onValueChange={(val) => updateTemplate({ category: val })}>
-            <SelectTrigger data-testid="template-category-select">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Cabinet">Cabinet</SelectItem>
-              <SelectItem value="Door">Door</SelectItem>
-              <SelectItem value="Drawer">Drawer</SelectItem>
-              <SelectItem value="Other">Other</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
       </div>
       
       <div>
