@@ -345,6 +345,66 @@ const MaterialsPage = () => {
     }
   };
 
+  // CSV Export
+  const exportCSV = () => {
+    const headers = ['name', 'brand', 'supplier', 'unit_price', 'unit_type', 'colors', 'sheet_size'];
+    const csvContent = [
+      headers.join(','),
+      ...materials.map(m => [
+        `"${m.name}"`,
+        `"${m.brand}"`,
+        `"${m.supplier}"`,
+        m.unit_price,
+        m.unit_type,
+        `"${(m.colors || []).join(',')}"`,
+        `"${m.sheet_size || ''}"`
+      ].join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Malzemeler_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    toast.success('CSV indirildi');
+  };
+
+  // Download Template CSV
+  const downloadTemplate = () => {
+    const headers = ['name', 'brand', 'supplier', 'unit_price', 'unit_type', 'colors', 'sheet_size'];
+    const example = ['"MDF AGT","AGT","Tedarikçi A",45.50,sqft,"Beyaz,Siyah",'];
+    const csvContent = [headers.join(','), example].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'Malzemeler_Ornek.csv';
+    link.click();
+    toast.success('Örnek CSV indirildi');
+  };
+
+  // CSV Import
+  const [importResult, setImportResult] = useState(null);
+  const handleCSVImport = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await axios.post(`${API}/materials/csv-import`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setImportResult(response.data);
+      loadMaterials();
+      toast.success('CSV yüklendi!');
+    } catch (error) {
+      toast.error('CSV yüklenemedi');
+    }
+    e.target.value = ''; // Reset input
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
