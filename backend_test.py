@@ -12,7 +12,7 @@ from datetime import datetime
 import sys
 
 # Backend URL from environment
-BACKEND_URL = os.environ.get('BACKEND_URL', 'http://localhost:8001/api')
+BACKEND_URL = os.environ.get('BACKEND_URL', 'https://kitchen-millwork-1.preview.emergentagent.com/api')
 
 class ComponentTemplateAPITester:
     def __init__(self):
