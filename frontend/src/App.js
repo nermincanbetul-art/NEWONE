@@ -2517,10 +2517,11 @@ const SuppliersPage = () => {
                   <div>
                     <p className="font-semibold mb-1">İletişim:</p>
                     {supplier.contacts.map((contact, idx) => (
-                      <div key={idx} className="text-xs text-neutral-600 ml-2">
+                      <div key={idx} className="text-xs text-neutral-600 ml-2 mb-2">
                         {contact.name && <p>• {contact.name}</p>}
                         {contact.phone && <p className="ml-3">{contact.phone}</p>}
                         {contact.email && <p className="ml-3">{contact.email}</p>}
+                        {contact.notes && <p className="ml-3 text-neutral-500 italic">{contact.notes}</p>}
                       </div>
                     ))}
                   </div>
