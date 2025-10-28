@@ -383,7 +383,7 @@ const MaterialsPage = () => {
                 Yeni Malzeme
               </Button>
             </DialogTrigger>
-          <DialogContent>
+            <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? 'Malzeme Düzenle' : 'Yeni Malzeme Ekle'}</DialogTitle>
             </DialogHeader>
