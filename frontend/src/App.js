@@ -2034,6 +2034,286 @@ const RaporlarPage = () => {
   );
 };
 
+// Suppliers Page (Tedarikçiler)
+const SuppliersPage = () => {
+  const [suppliers, setSuppliers] = useState([]);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingSupplier, setEditingSupplier] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    categories: [],
+    contacts: [{ name: '', phone: '', email: '' }],
+    address: '',
+    notes: ''
+  });
+
+  useEffect(() => {
+    loadSuppliers();
+  }, []);
+
+  const loadSuppliers = async () => {
+    try {
+      const response = await axios.get(`${API}/suppliers`);
+      setSuppliers(response.data);
+    } catch (error) {
+      toast.error('Tedarikçiler yüklenemedi');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingSupplier) {
+        await axios.put(`${API}/suppliers/${editingSupplier.id}`, formData);
+        toast.success('Tedarikçi güncellendi');
+      } else {
+        await axios.post(`${API}/suppliers`, formData);
+        toast.success('Tedarikçi eklendi');
+      }
+      setDialogOpen(false);
+      resetForm();
+      loadSuppliers();
+    } catch (error) {
+      toast.error('İşlem başarısız');
+    }
+  };
+
+  const handleEdit = (supplier) => {
+    setEditingSupplier(supplier);
+    setFormData({
+      name: supplier.name,
+      categories: supplier.categories || [],
+      contacts: supplier.contacts.length > 0 ? supplier.contacts : [{ name: '', phone: '', email: '' }],
+      address: supplier.address || '',
+      notes: supplier.notes || ''
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Bu tedarikçiyi silmek istediğinizden emin misiniz?')) return;
+    try {
+      await axios.delete(`${API}/suppliers/${id}`);
+      toast.success('Tedarikçi silindi');
+      loadSuppliers();
+    } catch (error) {
+      toast.error('Silme işlemi başarısız');
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      categories: [],
+      contacts: [{ name: '', phone: '', email: '' }],
+      address: '',
+      notes: ''
+    });
+    setEditingSupplier(null);
+  };
+
+  const addContact = () => {
+    setFormData({
+      ...formData,
+      contacts: [...formData.contacts, { name: '', phone: '', email: '' }]
+    });
+  };
+
+  const removeContact = (index) => {
+    setFormData({
+      ...formData,
+      contacts: formData.contacts.filter((_, i) => i !== index)
+    });
+  };
+
+  const updateContact = (index, field, value) => {
+    const newContacts = [...formData.contacts];
+    newContacts[index][field] = value;
+    setFormData({ ...formData, contacts: newContacts });
+  };
+
+  const toggleCategory = (category) => {
+    const cats = formData.categories.includes(category)
+      ? formData.categories.filter(c => c !== category)
+      : [...formData.categories, category];
+    setFormData({ ...formData, categories: cats });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">Tedarikçiler</h1>
+          <p className="text-neutral-600 mt-1">Tedarikçi firmalarınızı ve iletişim bilgilerini yönetin</p>
+        </div>
+        <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { resetForm(); setDialogOpen(true); }}>
+          <Plus size={16} className="mr-2" />
+          Yeni Tedarikçi
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {suppliers.map((supplier) => (
+          <Card key={supplier.id} className="hover:shadow-lg transition">
+            <CardHeader>
+              <CardTitle className="text-lg">{supplier.name}</CardTitle>
+              <CardDescription>
+                {supplier.categories?.length > 0 ? supplier.categories.join(', ') : 'Kategori yok'}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3 text-sm">
+                {supplier.contacts?.length > 0 && (
+                  <div>
+                    <p className="font-semibold mb-1">İletişim:</p>
+                    {supplier.contacts.map((contact, idx) => (
+                      <div key={idx} className="text-xs text-neutral-600 ml-2">
+                        {contact.name && <p>• {contact.name}</p>}
+                        {contact.phone && <p className="ml-3">{contact.phone}</p>}
+                        {contact.email && <p className="ml-3">{contact.email}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {supplier.address && (
+                  <div>
+                    <p className="font-semibold">Adres:</p>
+                    <p className="text-neutral-600">{supplier.address}</p>
+                  </div>
+                )}
+                {supplier.notes && (
+                  <div>
+                    <p className="font-semibold">Notlar:</p>
+                    <p className="text-neutral-600">{supplier.notes}</p>
+                  </div>
+                )}
+              </div>
+              <div className="flex gap-2 mt-4">
+                <Button size="sm" onClick={() => handleEdit(supplier)}>
+                  Düzenle
+                </Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(supplier.id)}>
+                  <Trash2 size={14} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingSupplier ? 'Tedarikçi Düzenle' : 'Yeni Tedarikçi Ekle'}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label>Tedarikçi Adı</Label>
+              <Input
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Firma adı"
+                required
+              />
+            </div>
+
+            <div>
+              <Label>Kategoriler</Label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {['Materials', 'Hardware', 'Coverings', 'Finishes'].map((cat) => (
+                  <Button
+                    key={cat}
+                    type="button"
+                    size="sm"
+                    variant={formData.categories.includes(cat) ? 'default' : 'outline'}
+                    onClick={() => toggleCategory(cat)}
+                  >
+                    {cat}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex justify-between items-center mb-2">
+                <Label>İletişim Kişileri</Label>
+                <Button type="button" size="sm" variant="outline" onClick={addContact}>
+                  <Plus size={14} className="mr-1" /> Kişi Ekle
+                </Button>
+              </div>
+              {formData.contacts.map((contact, idx) => (
+                <Card key={idx} className="p-3 mb-3">
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <Label className="text-sm">Kişi {idx + 1}</Label>
+                      {formData.contacts.length > 1 && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => removeContact(idx)}
+                        >
+                          <Trash2 size={14} />
+                        </Button>
+                      )}
+                    </div>
+                    <Input
+                      placeholder="İsim"
+                      value={contact.name}
+                      onChange={(e) => updateContact(idx, 'name', e.target.value)}
+                    />
+                    <Input
+                      placeholder="Telefon"
+                      value={contact.phone}
+                      onChange={(e) => updateContact(idx, 'phone', e.target.value)}
+                    />
+                    <Input
+                      type="email"
+                      placeholder="Email"
+                      value={contact.email}
+                      onChange={(e) => updateContact(idx, 'email', e.target.value)}
+                    />
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            <div>
+              <Label>Adres</Label>
+              <Textarea
+                value={formData.address}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                placeholder="Tam adres"
+                rows={3}
+              />
+            </div>
+
+            <div>
+              <Label>Notlar</Label>
+              <Textarea
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                placeholder="Ek notlar"
+                rows={3}
+              />
+            </div>
+
+            <div className="flex gap-2 justify-end">
+              <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>
+                İptal
+              </Button>
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+                {editingSupplier ? 'Güncelle' : 'Kaydet'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
 // Ayarlar (Settings) Page - Time Calculation Coefficients
 const AyarlarPage = () => {
   const [coefficients, setCoefficients] = useState(null);
