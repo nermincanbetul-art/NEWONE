@@ -3973,6 +3973,9 @@ const ComponentTemplatesPage = () => {
                 <Button size="sm" onClick={() => handleEdit(template)} data-testid={`edit-template-${template.id}`}>
                   Düzenle
                 </Button>
+                <Button variant="outline" size="sm" onClick={() => handleCopyTemplate(template.id)} data-testid={`copy-template-${template.id}`}>
+                  <Copy size={14} />
+                </Button>
                 <Button variant="destructive" size="sm" onClick={() => handleDelete(template.id)} data-testid={`delete-template-${template.id}`}>
                   <Trash2 size={14} />
                 </Button>
