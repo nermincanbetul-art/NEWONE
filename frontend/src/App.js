@@ -3388,6 +3388,23 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
     onUpdate({ parts: parts.filter((_, i) => i !== index) });
   };
 
+  const copyPart = async (index) => {
+    try {
+      await axios.post(`${API}/components/${component.id}/parts/${index}/copy`, null, {
+        params: { project_id: workItemId.split('-')[0], work_item_id: workItemId }
+      });
+      toast.success('Parça kopyalandı');
+      // Reload will happen from parent
+      window.location.reload();
+    } catch (error) {
+      // If API call fails, do local copy
+      const partToCopy = parts[index];
+      const copiedPart = JSON.parse(JSON.stringify(partToCopy)); // Deep copy
+      onUpdate({ parts: [...parts, copiedPart] });
+      toast.success('Parça kopyalandı');
+    }
+  };
+
   const addHardware = () => {
     setHardwareFormData({
       hardware_id: hardware[0]?.id || '',
