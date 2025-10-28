@@ -1853,6 +1853,7 @@ class ComponentTemplateAPITester:
         """Clean up created test data"""
         print("\n=== Cleanup Test Data ===")
         
+        # Cleanup templates
         for template_id in self.created_template_ids[:]:
             try:
                 response = requests.delete(f"{self.base_url}/component-templates/{template_id}")
@@ -1863,6 +1864,18 @@ class ComponentTemplateAPITester:
                     print(f"❌ Failed to cleanup template: {template_id[:8]}...")
             except Exception as e:
                 print(f"❌ Exception during cleanup of {template_id[:8]}...: {str(e)}")
+        
+        # Cleanup suppliers
+        for supplier_id in self.created_supplier_ids[:]:
+            try:
+                response = requests.delete(f"{self.base_url}/suppliers/{supplier_id}")
+                if response.status_code == 200:
+                    self.created_supplier_ids.remove(supplier_id)
+                    print(f"✅ Cleaned up supplier: {supplier_id[:8]}...")
+                else:
+                    print(f"❌ Failed to cleanup supplier: {supplier_id[:8]}...")
+            except Exception as e:
+                print(f"❌ Exception during cleanup of {supplier_id[:8]}...: {str(e)}")
     
     def run_all_tests(self):
         """Run all tests in sequence"""
