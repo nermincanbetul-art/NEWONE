@@ -400,7 +400,7 @@ const MaterialsPage = () => {
                 <Label>Tedarikçi</Label>
                 <div className="flex gap-2">
                   <Select 
-                    value={formData.supplier} 
+                    value={formData.supplier || undefined} 
                     onValueChange={(val) => {
                       if (val === '__create_new__') {
                         setQuickSupplierOpen(true);
