@@ -62,6 +62,10 @@ const Layout = ({ children }) => {
             <Wrench size={20} />
             <span>Donanımlar</span>
           </Link>
+          <Link to="/tedarikciler" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <Building2 size={20} />
+            <span>Tedarikçiler</span>
+          </Link>
         </nav>
         
         {/* Settings at bottom */}
