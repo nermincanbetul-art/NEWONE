@@ -614,6 +614,107 @@ async def update_bid_report(report_id: str, report: BidReportCreate):
     await db.bid_reports.replace_one({"id": report_id}, doc)
     return report_obj
 
+# Time Calculation Endpoints
+@api_router.get("/time-coefficients", response_model=TimeCalculationCoefficients)
+async def get_time_coefficients():
+    """Get current time calculation coefficients"""
+    coeffs = await db.time_coefficients.find_one({}, {"_id": 0})
+    if not coeffs:
+        # Create default coefficients if none exist
+        default_coeffs = TimeCalculationCoefficients()
+        doc = default_coeffs.model_dump()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        await db.time_coefficients.insert_one(doc)
+        return default_coeffs
+    
+    if isinstance(coeffs['updated_at'], str):
+        coeffs['updated_at'] = datetime.fromisoformat(coeffs['updated_at'])
+    return TimeCalculationCoefficients(**coeffs)
+
+@api_router.put("/time-coefficients", response_model=TimeCalculationCoefficients)
+async def update_time_coefficients(update: TimeCalculationCoefficientsUpdate):
+    """Update time calculation coefficients"""
+    # Get existing coefficients
+    existing = await db.time_coefficients.find_one({}, {"_id": 0})
+    if not existing:
+        # Create default if none exist
+        existing = TimeCalculationCoefficients().model_dump()
+    
+    # Update only provided fields
+    update_dict = update.model_dump(exclude_none=True)
+    for key, value in update_dict.items():
+        existing[key] = value
+    
+    existing['updated_at'] = datetime.now(timezone.utc).isoformat()
+    
+    # Replace or insert
+    await db.time_coefficients.delete_many({})  # Keep only one coefficient document
+    await db.time_coefficients.insert_one(existing)
+    
+    existing['updated_at'] = datetime.fromisoformat(existing['updated_at'])
+    return TimeCalculationCoefficients(**existing)
+
+@api_router.post("/calculate-time")
+async def calculate_time_for_part(part_data: dict):
+    """
+    Calculate production and installation time for a part
+    Input: {
+        "part_category": "box",
+        "dimensions": {"height": 36, "width": 24, "depth": 12},
+        "site_condition": "normal"  # optional
+    }
+    Output: {
+        "production_time": 2.5,
+        "installation_time": 1.8
+    }
+    """
+    # Get coefficients
+    coeffs = await db.time_coefficients.find_one({}, {"_id": 0})
+    if not coeffs:
+        coeffs = TimeCalculationCoefficients().model_dump()
+    
+    part_category = part_data.get('part_category', 'box')
+    dimensions = part_data.get('dimensions', {})
+    site_condition = part_data.get('site_condition', 'normal')
+    
+    # Convert inches to feet for calculation
+    length_ft = dimensions.get('width', 0) / 12
+    width_ft = dimensions.get('height', 0) / 12
+    depth_ft = dimensions.get('depth', 0) / 12
+    
+    # Calculate production time
+    prod_time = (
+        coeffs['fab_length_coef'] * length_ft +
+        coeffs['fab_width_coef'] * width_ft +
+        coeffs['fab_height_coef'] * depth_ft +
+        coeffs['fab_base_time']
+    )
+    
+    # Apply complexity multiplier
+    complexity = coeffs['fab_complexity'].get(part_category, 1.0)
+    prod_time *= complexity
+    
+    # Calculate installation time
+    inst_time = (
+        coeffs['inst_length_coef'] * length_ft +
+        coeffs['inst_width_coef'] * width_ft +
+        coeffs['inst_height_coef'] * depth_ft +
+        coeffs['inst_base_time']
+    )
+    
+    # Apply complexity multiplier
+    inst_complexity = coeffs['inst_complexity'].get(part_category, 1.0)
+    inst_time *= inst_complexity
+    
+    # Apply site condition multiplier
+    site_multiplier = coeffs['site_conditions'].get(site_condition, 1.0)
+    inst_time *= site_multiplier
+    
+    return {
+        "production_time": round(prod_time, 2),
+        "installation_time": round(inst_time, 2)
+    }
+
 # Component Template endpoints
 @api_router.post("/component-templates", response_model=ComponentTemplate)
 async def create_component_template(template: ComponentTemplateCreate):
