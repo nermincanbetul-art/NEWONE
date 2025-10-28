@@ -4143,6 +4143,7 @@ function App() {
           <Route path="/projeler" element={<Layout><ProjectsPage /></Layout>} />
           <Route path="/projeler/:id" element={<Layout><ProjectDetailPage /></Layout>} />
           <Route path="/raporlar" element={<Layout><RaporlarPage /></Layout>} />
+          <Route path="/ayarlar" element={<Layout><AyarlarPage /></Layout>} />
         </Routes>
       </BrowserRouter>
     </div>
