@@ -1355,9 +1355,9 @@ const HardwarePage = () => {
   };
   
   // Get unique values for filters
-  const uniqueSuppliers = [...new Set(hardware.map(h => h.supplier))];
-  const uniqueNames = [...new Set(hardware.map(h => h.name))];
-  const uniqueColors = [...new Set(hardware.flatMap(h => h.colors || []))];
+  const uniqueSuppliers = [...new Set(hardware.map(h => h.supplier).filter(s => s && s.trim() !== ''))];
+  const uniqueNames = [...new Set(hardware.map(h => h.name).filter(n => n && n.trim() !== ''))];
+  const uniqueColors = [...new Set(hardware.flatMap(h => h.colors || []).filter(c => c && c.trim() !== ''))];
   
   // Filter hardware
   const filteredHardware = hardware.filter(hw => {
