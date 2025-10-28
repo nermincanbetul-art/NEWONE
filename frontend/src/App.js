@@ -3057,6 +3057,7 @@ const ProjectDetailPage = () => {
                     finishes={finishes}
                     onUpdate={(updates) => updateComponent(workItem.id, component.id, updates)}
                     onDelete={() => deleteComponent(workItem.id, component.id)}
+                    onCopy={() => copyComponent(workItem.id, component.id)}
                     onSaveAsTemplate={() => {
                       const templateData = {
                         name: component.name,
