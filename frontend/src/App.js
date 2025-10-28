@@ -613,6 +613,65 @@ const MaterialsPage = () => {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Excel Import/Export Card */}
+      <Card className="bg-blue-50 border-blue-200">
+        <CardHeader>
+          <CardTitle className="text-base">📁 Excel İçe/Dışa Aktarma</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="outline" onClick={exportExcel} className="bg-white">
+              <Download size={16} className="mr-2" />
+              Excel İndir
+            </Button>
+            <Button variant="outline" onClick={downloadTemplate} className="bg-white">
+              <FileText size={16} className="mr-2" />
+              Örnek Excel İndir
+            </Button>
+            <label htmlFor="excel-import-hardware">
+              <Button variant="outline" className="bg-white" type="button" onClick={() => document.getElementById('excel-import-hardware').click()}>
+                <Plus size={16} className="mr-2" />
+                Excel Yükle
+              </Button>
+              <input
+                id="excel-import-hardware"
+                type="file"
+                accept=".xlsx,.csv"
+                onChange={handleExcelImport}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </CardContent>
+      </Card>
+
+      {importResult && (
+        <Dialog open={!!importResult} onOpenChange={() => setImportResult(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Excel Yükleme Sonucu</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <p className="text-green-600 font-semibold">✅ {importResult.added} kayıt eklendi</p>
+              <p className="text-blue-600 font-semibold">🔄 {importResult.updated} kayıt güncellendi</p>
+              <p className="text-neutral-600">📊 Toplam: {importResult.total_processed} işlem</p>
+              {importResult.errors.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-red-600 font-semibold">❌ {importResult.errors.length} hata:</p>
+                  <div className="max-h-40 overflow-y-auto bg-red-50 p-2 rounded mt-2">
+                    {importResult.errors.map((err, idx) => (
+                      <p key={idx} className="text-sm text-red-700">{err}</p>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <Button onClick={() => setImportResult(null)}>Tamam</Button>
+          </DialogContent>
+        </Dialog>
+      )}
+
       {/* Filters */}
       <Card>
         <CardHeader>
