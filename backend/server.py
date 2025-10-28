@@ -504,6 +504,47 @@ async def delete_finish(finish_id: str):
         raise HTTPException(status_code=404, detail="Finish not found")
     return {"message": "Finish deleted"}
 
+# Supplier endpoints
+@api_router.post("/suppliers", response_model=Supplier)
+async def create_supplier(supplier: SupplierCreate):
+    supplier_obj = Supplier(**supplier.model_dump())
+    doc = supplier_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.suppliers.insert_one(doc)
+    return supplier_obj
+
+@api_router.get("/suppliers", response_model=List[Supplier])
+async def get_suppliers():
+    suppliers = await db.suppliers.find({}, {"_id": 0}).to_list(1000)
+    for supplier in suppliers:
+        if isinstance(supplier['created_at'], str):
+            supplier['created_at'] = datetime.fromisoformat(supplier['created_at'])
+    return suppliers
+
+@api_router.get("/suppliers/{supplier_id}", response_model=Supplier)
+async def get_supplier(supplier_id: str):
+    supplier = await db.suppliers.find_one({"id": supplier_id}, {"_id": 0})
+    if not supplier:
+        raise HTTPException(status_code=404, detail="Supplier not found")
+    if isinstance(supplier['created_at'], str):
+        supplier['created_at'] = datetime.fromisoformat(supplier['created_at'])
+    return supplier
+
+@api_router.put("/suppliers/{supplier_id}", response_model=Supplier)
+async def update_supplier(supplier_id: str, supplier: SupplierCreate):
+    supplier_obj = Supplier(id=supplier_id, **supplier.model_dump())
+    doc = supplier_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    result = await db.suppliers.replace_one({"id": supplier_id}, doc, upsert=True)
+    return supplier_obj
+
+@api_router.delete("/suppliers/{supplier_id}")
+async def delete_supplier(supplier_id: str):
+    result = await db.suppliers.delete_one({"id": supplier_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Supplier not found")
+    return {"message": "Supplier deleted"}
+
 # Bid Report endpoints
 @api_router.post("/bid-reports", response_model=BidReport)
 async def create_bid_report(report: BidReportCreate):
