@@ -2650,9 +2650,10 @@ const SuppliersPage = () => {
             Excel İndir
           </Button>
           <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { resetForm(); setDialogOpen(true); }}>
-          <Plus size={16} className="mr-2" />
-          Yeni Tedarikçi
-        </Button>
+            <Plus size={16} className="mr-2" />
+            Yeni Tedarikçi
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
