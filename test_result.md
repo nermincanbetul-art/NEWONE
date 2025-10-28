@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Implement comprehensive copy functionality for the Kitchen Millwork Management System. Users should be able to copy: 1) Component Templates from the library, 2) Components within projects, 3) Parts within components. All copied items should have '- Kopya' suffix added to their names."
+user_problem_statement: "Implement Supplier (Tedarikçi) management system with CRUD operations. Suppliers should have: name, categories (Materials/Hardware/Coverings/Finishes - multi-select), multiple contacts (name, phone, email), address, and notes. Then add CSV import functionality for Materials, Hardware, Coverings, and Finishes with supplier information. CSV update logic: if name + brand + supplier match, update; otherwise create new entry."
 
 backend:
   - task: "Component Template Copy endpoint"
