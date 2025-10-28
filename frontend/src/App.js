@@ -3899,7 +3899,7 @@ const ComponentTemplatesPage = () => {
       });
       toast.success('Şablon oluşturuldu - artık düzenleyebilirsiniz');
       setQuickCreateOpen(false);
-      setQuickFormData({ name: '', description: '', category: 'Cabinet' });
+      setQuickFormData({ name: '', description: '' });
       loadTemplates();
     } catch (error) {
       toast.error('Şablon oluşturulamadı');
