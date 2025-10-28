@@ -3214,6 +3214,42 @@ const ComponentEditor = ({ component, workItemId, materials, hardware, coverings
     return subParts;
   };
 
+  // Auto-calculate production and installation time based on part dimensions
+  const autoCalculateTime = async () => {
+    if (!component.parts || component.parts.length === 0) {
+      toast.error('Önce parça ekleyin');
+      return;
+    }
+
+    try {
+      let totalProductionTime = 0;
+      let totalInstallationTime = 0;
+
+      // Calculate time for each part
+      for (const part of component.parts) {
+        const response = await axios.post(`${API}/calculate-time`, {
+          part_category: part.part_category,
+          dimensions: part.dimensions,
+          site_condition: 'normal'
+        });
+        
+        totalProductionTime += response.data.production_time;
+        totalInstallationTime += response.data.installation_time;
+      }
+
+      // Update component with calculated times
+      onUpdate({
+        production_hours: parseFloat(totalProductionTime.toFixed(2)),
+        assembly_hours: parseFloat(totalInstallationTime.toFixed(2))
+      });
+
+      toast.success(`✅ Otomatik hesaplandı! Üretim: ${totalProductionTime.toFixed(2)}h, Montaj: ${totalInstallationTime.toFixed(2)}h`);
+    } catch (error) {
+      toast.error('Hesaplama hatası');
+      console.error(error);
+    }
+  };
+
   const handleCalculatePart = () => {
     const subParts = calculateSubParts(partFormData.part_category, partFormData.dimensions);
     
