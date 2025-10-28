@@ -3049,7 +3049,6 @@ const ProjectDetailPage = () => {
                       const templateData = {
                         name: component.name,
                         description: `${component.name} şablonu`,
-                        category: 'Cabinet',
                         parts: component.parts,
                         hardware_list: component.hardware_list,
                         production_hours: component.production_hours,
