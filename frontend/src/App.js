@@ -63,6 +63,14 @@ const Layout = ({ children }) => {
             <span>Donanımlar</span>
           </Link>
         </nav>
+        
+        {/* Settings at bottom */}
+        <div className="border-t border-neutral-700 pt-4">
+          <Link to="/ayarlar" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-neutral-700 transition">
+            <Settings size={20} />
+            <span>Ayarlar</span>
+          </Link>
+        </div>
 
         <div className="text-xs text-neutral-500 mt-auto">
           <p>v1.0.0</p>
