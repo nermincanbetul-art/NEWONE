@@ -276,6 +276,67 @@ class BidReportCreate(BaseModel):
     warranty_percent: float = 2.0
     markup_profit_percent: float = 20.0
 
+# Time Calculation System Models
+class TimeCalculationCoefficients(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    
+    # Fabrication (Production) coefficients
+    fab_length_coef: float = 0.5  # hours per foot
+    fab_width_coef: float = 0.3
+    fab_height_coef: float = 0.2
+    fab_base_time: float = 0.5  # base setup time
+    
+    # Fabrication complexity multipliers by part category
+    fab_complexity: Dict[str, float] = {
+        "box": 1.0,
+        "door": 0.8,
+        "drawer": 1.2,
+        "shelf": 0.6,
+        "countertop": 1.5
+    }
+    
+    # Material type multipliers (heavy materials take longer)
+    fab_material_multiplier: Dict[str, float] = {}  # material_id: multiplier
+    
+    # Installation (Assembly) coefficients
+    inst_length_coef: float = 0.3
+    inst_width_coef: float = 0.2
+    inst_height_coef: float = 0.25
+    inst_base_time: float = 0.3
+    
+    # Installation complexity multipliers by part category
+    inst_complexity: Dict[str, float] = {
+        "box": 1.0,
+        "door": 0.7,
+        "drawer": 1.1,
+        "shelf": 0.5,
+        "countertop": 1.3
+    }
+    
+    # Site condition multipliers
+    site_conditions: Dict[str, float] = {
+        "normal": 1.0,
+        "difficult": 1.5,
+        "complex": 2.0
+    }
+    
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class TimeCalculationCoefficientsUpdate(BaseModel):
+    fab_length_coef: Optional[float] = None
+    fab_width_coef: Optional[float] = None
+    fab_height_coef: Optional[float] = None
+    fab_base_time: Optional[float] = None
+    fab_complexity: Optional[Dict[str, float]] = None
+    fab_material_multiplier: Optional[Dict[str, float]] = None
+    inst_length_coef: Optional[float] = None
+    inst_width_coef: Optional[float] = None
+    inst_height_coef: Optional[float] = None
+    inst_base_time: Optional[float] = None
+    inst_complexity: Optional[Dict[str, float]] = None
+    site_conditions: Optional[Dict[str, float]] = None
+
 # Material endpoints
 @api_router.post("/materials", response_model=Material)
 async def create_material(material: MaterialCreate):
