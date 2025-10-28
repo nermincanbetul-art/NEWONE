@@ -105,6 +105,18 @@
 user_problem_statement: "Implement Supplier (Tedarikçi) management system with CRUD operations. Suppliers should have: name, categories (Materials/Hardware/Coverings/Finishes - multi-select), multiple contacts (name, phone, email), address, and notes. Then add CSV import functionality for Materials, Hardware, Coverings, and Finishes with supplier information. CSV update logic: if name + brand + supplier match, update; otherwise create new entry."
 
 backend:
+  - task: "Supplier CRUD endpoints"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added Supplier model with SupplierContact sub-model. Created full CRUD: POST /api/suppliers, GET /api/suppliers, GET /api/suppliers/{id}, PUT /api/suppliers/{id}, DELETE /api/suppliers/{id}. Supplier has name, categories (array), contacts (array of objects), address, notes."
+
   - task: "Component Template Copy endpoint"
     implemented: true
     working: true
