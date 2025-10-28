@@ -1528,13 +1528,13 @@ const HardwarePage = () => {
             Excel İndir
           </Button>
           <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-amber-600 hover:bg-amber-700" data-testid="add-hardware-btn">
-              <Plus size={16} className="mr-2" />
-              Yeni Donanım
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
+            <DialogTrigger asChild>
+              <Button className="bg-amber-600 hover:bg-amber-700" data-testid="add-hardware-btn">
+                <Plus size={16} className="mr-2" />
+                Yeni Donanım
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? 'Donanım Düzenle' : 'Yeni Donanım Ekle'}</DialogTitle>
             </DialogHeader>
