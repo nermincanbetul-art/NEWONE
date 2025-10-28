@@ -463,7 +463,6 @@ const MaterialsPage = () => {
             </form>
           </DialogContent>
         </Dialog>
-        </div>
 
         {/* Quick Supplier Create Dialog */}
         <Dialog open={quickSupplierOpen} onOpenChange={setQuickSupplierOpen}>
