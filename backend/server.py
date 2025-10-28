@@ -110,6 +110,29 @@ class FinishCreate(BaseModel):
     unit_price: float
     unit_type: str
 
+# Supplier Management
+class SupplierContact(BaseModel):
+    name: str = ""
+    phone: str = ""
+    email: str = ""
+
+class Supplier(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    categories: List[str] = []  # Materials, Hardware, Coverings, Finishes
+    contacts: List[SupplierContact] = []
+    address: str = ""
+    notes: str = ""
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SupplierCreate(BaseModel):
+    name: str
+    categories: List[str] = []
+    contacts: List[SupplierContact] = []
+    address: str = ""
+    notes: str = ""
+
 class SubPart(BaseModel):
     name: str  # side, back, bottom, front, etc.
     quantity: int
