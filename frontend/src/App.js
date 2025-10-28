@@ -3999,20 +3999,6 @@ const ComponentTemplatesPage = () => {
                 data-testid="quick-template-description"
               />
             </div>
-            <div>
-              <Label>Kategori</Label>
-              <Select value={quickFormData.category} onValueChange={(val) => setQuickFormData({...quickFormData, category: val})}>
-                <SelectTrigger data-testid="quick-template-category">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Cabinet">Cabinet</SelectItem>
-                  <SelectItem value="Door">Door</SelectItem>
-                  <SelectItem value="Drawer">Drawer</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
             <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700" data-testid="quick-create-submit">
               Oluştur (Sonra Düzenle)
             </Button>
