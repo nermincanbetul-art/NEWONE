@@ -324,15 +324,12 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Component Template Copy Button"
-    - "Component Copy Button"
-    - "Part Copy Button"
+    - "Supplier CRUD endpoints"
+    - "Suppliers Page (Tedarikçiler)"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
     - agent: "main"
-      message: "Implemented comprehensive copy functionality for Kitchen Millwork System. Backend: Added 3 new POST endpoints for copying templates, components, and parts. All use '- Kopya' suffix. Frontend: Added copy buttons with Copy icon to template cards, component headers, and part cards. Import added for Copy icon from lucide-react. Ready for comprehensive backend testing of the 3 new copy endpoints."
-    - agent: "testing"
-      message: "✅ BACKEND COPY FUNCTIONALITY FULLY TESTED AND WORKING: All 3 copy endpoints comprehensively tested and passing (94.7% success rate, 18/19 tests passed). Template copy, component copy, and part copy all working perfectly with proper '- Kopya' suffix, new UUID generation, deep copying of nested data, and correct error handling. One minor unrelated issue with existing template missing 'category' field. Backend copy functionality is production-ready. Frontend copy buttons now need testing."
+      message: "Implemented Supplier (Tedarikçi) management system. Backend: Created Supplier model with SupplierContact sub-model, added full CRUD endpoints (POST, GET, PUT, DELETE). Frontend: Created SuppliersPage with card view, add/edit dialog featuring dynamic contact form (multiple contacts), category multi-select, address and notes fields. Added to sidebar menu. Backend needs testing. CSV import feature will be added next."
