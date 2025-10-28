@@ -219,9 +219,9 @@ const MaterialsPage = () => {
   const [quickSupplierName, setQuickSupplierName] = useState('');
   
   // Filters
-  const [filterSupplier, setFilterSupplier] = useState('');
-  const [filterName, setFilterName] = useState('');
-  const [filterColor, setFilterColor] = useState('');
+  const [filterSupplier, setFilterSupplier] = useState('all');
+  const [filterName, setFilterName] = useState('all');
+  const [filterColor, setFilterColor] = useState('all');
 
   useEffect(() => {
     loadMaterials();
@@ -598,9 +598,9 @@ const CoveringsPage = () => {
   const [quickSupplierName, setQuickSupplierName] = useState('');
   
   // Filters
-  const [filterSupplier, setFilterSupplier] = useState('');
-  const [filterName, setFilterName] = useState('');
-  const [filterColor, setFilterColor] = useState('');
+  const [filterSupplier, setFilterSupplier] = useState('all');
+  const [filterName, setFilterName] = useState('all');
+  const [filterColor, setFilterColor] = useState('all');
 
   useEffect(() => {
     loadCoverings();
@@ -953,9 +953,9 @@ const FinishesPage = () => {
   const [quickSupplierName, setQuickSupplierName] = useState('');
   
   // Filters
-  const [filterSupplier, setFilterSupplier] = useState('');
-  const [filterName, setFilterName] = useState('');
-  const [filterColor, setFilterColor] = useState('');
+  const [filterSupplier, setFilterSupplier] = useState('all');
+  const [filterName, setFilterName] = useState('all');
+  const [filterColor, setFilterColor] = useState('all');
 
   useEffect(() => {
     loadFinishes();
@@ -1307,9 +1307,9 @@ const HardwarePage = () => {
   const [quickSupplierName, setQuickSupplierName] = useState('');
   
   // Filters
-  const [filterSupplier, setFilterSupplier] = useState('');
-  const [filterName, setFilterName] = useState('');
-  const [filterColor, setFilterColor] = useState('');
+  const [filterSupplier, setFilterSupplier] = useState('all');
+  const [filterName, setFilterName] = useState('all');
+  const [filterColor, setFilterColor] = useState('all');
 
   useEffect(() => {
     loadHardware();
