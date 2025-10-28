@@ -105,6 +105,42 @@
 user_problem_statement: "Implement comprehensive copy functionality for the Kitchen Millwork Management System. Users should be able to copy: 1) Component Templates from the library, 2) Components within projects, 3) Parts within components. All copied items should have '- Kopya' suffix added to their names."
 
 backend:
+  - task: "Component Template Copy endpoint"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added POST /api/component-templates/{template_id}/copy endpoint. Creates a new template with same data but new ID and '- Kopya' suffix in name. Tested manually via backend logs - working."
+
+  - task: "Component Copy endpoint"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added POST /api/components/{component_id}/copy endpoint with project_id and work_item_id query params. Copies component within same work item with '- Kopya' suffix."
+
+  - task: "Part Copy endpoint"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added POST /api/components/{component_id}/parts/{part_index}/copy endpoint. Copies a part within same component with all sub_parts intact."
+  
   - task: "Component Template PUT endpoint"
     implemented: true
     working: true
