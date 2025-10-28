@@ -1001,9 +1001,9 @@ const FinishesPage = () => {
   };
   
   // Get unique values for filters
-  const uniqueSuppliers = [...new Set(finishes.map(f => f.supplier))];
-  const uniqueNames = [...new Set(finishes.map(f => f.name))];
-  const uniqueColors = [...new Set(finishes.flatMap(f => f.colors || []))];
+  const uniqueSuppliers = [...new Set(finishes.map(f => f.supplier).filter(s => s && s.trim() !== ''))];
+  const uniqueNames = [...new Set(finishes.map(f => f.name).filter(n => n && n.trim() !== ''))];
+  const uniqueColors = [...new Set(finishes.flatMap(f => f.colors || []).filter(c => c && c.trim() !== ''))];
   
   // Filter finishes
   const filteredFinishes = finishes.filter(finish => {
