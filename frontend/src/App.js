@@ -646,9 +646,9 @@ const CoveringsPage = () => {
   };
   
   // Get unique values for filters
-  const uniqueSuppliers = [...new Set(coverings.map(c => c.supplier))];
-  const uniqueNames = [...new Set(coverings.map(c => c.name))];
-  const uniqueColors = [...new Set(coverings.flatMap(c => c.colors || []))];
+  const uniqueSuppliers = [...new Set(coverings.map(c => c.supplier).filter(s => s && s.trim() !== ''))];
+  const uniqueNames = [...new Set(coverings.map(c => c.name).filter(n => n && n.trim() !== ''))];
+  const uniqueColors = [...new Set(coverings.flatMap(c => c.colors || []).filter(col => col && col.trim() !== ''))];
   
   // Filter coverings
   const filteredCoverings = coverings.filter(covering => {
