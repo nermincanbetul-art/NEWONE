@@ -2453,7 +2453,7 @@ const SuppliersPage = () => {
     setFormData({
       name: '',
       categories: [],
-      contacts: [{ name: '', phone: '', email: '' }],
+      contacts: [{ name: '', phone: '', email: '', notes: '' }],
       address: '',
       notes: ''
     });
@@ -2463,7 +2463,7 @@ const SuppliersPage = () => {
   const addContact = () => {
     setFormData({
       ...formData,
-      contacts: [...formData.contacts, { name: '', phone: '', email: '' }]
+      contacts: [...formData.contacts, { name: '', phone: '', email: '', notes: '' }]
     });
   };
 
