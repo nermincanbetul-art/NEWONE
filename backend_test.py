@@ -1892,6 +1892,7 @@ class ComponentTemplateAPITester:
         self.test_edge_cases()
         self.test_copy_component_template()
         self.test_copy_component_and_part()
+        self.test_supplier_crud_operations()
         
         # Summary
         print("\n" + "=" * 80)
