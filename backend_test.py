@@ -1184,6 +1184,671 @@ class ComponentTemplateAPITester:
                 f"Exception during setup: {str(e)}"
             )
 
+    def test_supplier_crud_operations(self):
+        """Test 10: Comprehensive Supplier CRUD Operations"""
+        print("\n=== Test 10: Supplier CRUD Operations ===")
+        
+        # Test 10.1: Create Supplier with all fields
+        print("\n--- Test 10.1: Create Supplier (All Fields) ---")
+        
+        full_supplier_data = {
+            "name": "Premium Kitchen Supplies Inc.",
+            "categories": ["Materials", "Hardware", "Coverings"],
+            "contacts": [
+                {
+                    "name": "John Smith",
+                    "phone": "+1-555-0123",
+                    "email": "john.smith@premiumkitchen.com"
+                },
+                {
+                    "name": "Sarah Johnson", 
+                    "phone": "+1-555-0124",
+                    "email": "sarah.johnson@premiumkitchen.com"
+                }
+            ],
+            "address": "1234 Industrial Blvd, Manufacturing District, NY 10001",
+            "notes": "Reliable supplier with excellent quality materials. Offers bulk discounts for orders over $5000."
+        }
+        
+        try:
+            response = requests.post(
+                f"{self.base_url}/suppliers",
+                json=full_supplier_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify UUID id is generated
+                if 'id' in data and len(data['id']) == 36:  # UUID length
+                    self.created_supplier_ids.append(data['id'])
+                    
+                    # Verify all fields are preserved
+                    success = True
+                    errors = []
+                    
+                    if data.get('name') != full_supplier_data['name']:
+                        success = False
+                        errors.append(f"Name mismatch: expected '{full_supplier_data['name']}', got '{data.get('name')}'")
+                    
+                    if data.get('categories') != full_supplier_data['categories']:
+                        success = False
+                        errors.append("Categories mismatch")
+                    
+                    if len(data.get('contacts', [])) != len(full_supplier_data['contacts']):
+                        success = False
+                        errors.append("Contacts count mismatch")
+                    
+                    if data.get('address') != full_supplier_data['address']:
+                        success = False
+                        errors.append("Address mismatch")
+                    
+                    if data.get('notes') != full_supplier_data['notes']:
+                        success = False
+                        errors.append("Notes mismatch")
+                    
+                    # Verify created_at datetime is present
+                    if 'created_at' not in data:
+                        success = False
+                        errors.append("Missing created_at field")
+                    
+                    if success:
+                        self.log_test(
+                            "Create Supplier - All Fields",
+                            True,
+                            f"Created with ID: {data['id'][:8]}..., all fields preserved",
+                            data
+                        )
+                    else:
+                        self.log_test(
+                            "Create Supplier - All Fields",
+                            False,
+                            f"Field validation failed: {'; '.join(errors)}"
+                        )
+                else:
+                    self.log_test(
+                        "Create Supplier - All Fields",
+                        False,
+                        "No valid UUID id in response"
+                    )
+            else:
+                self.log_test(
+                    "Create Supplier - All Fields",
+                    False,
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Create Supplier - All Fields",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test 10.2: Create Supplier with minimal fields (just name)
+        print("\n--- Test 10.2: Create Supplier (Minimal Fields) ---")
+        
+        minimal_supplier_data = {
+            "name": "Basic Supplier Co."
+        }
+        
+        try:
+            response = requests.post(
+                f"{self.base_url}/suppliers",
+                json=minimal_supplier_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                if 'id' in data and len(data['id']) == 36:
+                    self.created_supplier_ids.append(data['id'])
+                    
+                    # Verify minimal fields and defaults
+                    success = True
+                    errors = []
+                    
+                    if data.get('name') != minimal_supplier_data['name']:
+                        success = False
+                        errors.append("Name mismatch")
+                    
+                    # Check default values
+                    if data.get('categories') != []:
+                        success = False
+                        errors.append("Categories should default to empty array")
+                    
+                    if data.get('contacts') != []:
+                        success = False
+                        errors.append("Contacts should default to empty array")
+                    
+                    if data.get('address') != "":
+                        success = False
+                        errors.append("Address should default to empty string")
+                    
+                    if data.get('notes') != "":
+                        success = False
+                        errors.append("Notes should default to empty string")
+                    
+                    if success:
+                        self.log_test(
+                            "Create Supplier - Minimal Fields",
+                            True,
+                            f"Created with ID: {data['id'][:8]}..., defaults applied correctly",
+                            data
+                        )
+                    else:
+                        self.log_test(
+                            "Create Supplier - Minimal Fields",
+                            False,
+                            f"Default validation failed: {'; '.join(errors)}"
+                        )
+                else:
+                    self.log_test(
+                        "Create Supplier - Minimal Fields",
+                        False,
+                        "No valid UUID id in response"
+                    )
+            else:
+                self.log_test(
+                    "Create Supplier - Minimal Fields",
+                    False,
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Create Supplier - Minimal Fields",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test 10.3: Create Supplier with multiple categories
+        print("\n--- Test 10.3: Create Supplier (Multiple Categories) ---")
+        
+        multi_category_data = {
+            "name": "Complete Solutions Ltd.",
+            "categories": ["Materials", "Hardware", "Coverings", "Finishes"],
+            "address": "789 Supply Chain Ave, Industrial Park, CA 90210"
+        }
+        
+        try:
+            response = requests.post(
+                f"{self.base_url}/suppliers",
+                json=multi_category_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                if 'id' in data and len(data['id']) == 36:
+                    self.created_supplier_ids.append(data['id'])
+                    
+                    if data.get('categories') == multi_category_data['categories']:
+                        self.log_test(
+                            "Create Supplier - Multiple Categories",
+                            True,
+                            f"Created with all 4 categories: {data['categories']}",
+                            data
+                        )
+                    else:
+                        self.log_test(
+                            "Create Supplier - Multiple Categories",
+                            False,
+                            f"Categories mismatch: expected {multi_category_data['categories']}, got {data.get('categories')}"
+                        )
+                else:
+                    self.log_test(
+                        "Create Supplier - Multiple Categories",
+                        False,
+                        "No valid UUID id in response"
+                    )
+            else:
+                self.log_test(
+                    "Create Supplier - Multiple Categories",
+                    False,
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Create Supplier - Multiple Categories",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test 10.4: Create Supplier with multiple contacts
+        print("\n--- Test 10.4: Create Supplier (Multiple Contacts) ---")
+        
+        multi_contact_data = {
+            "name": "Global Hardware Network",
+            "categories": ["Hardware"],
+            "contacts": [
+                {
+                    "name": "Mike Chen",
+                    "phone": "+1-555-1001",
+                    "email": "mike.chen@globalhardware.com"
+                },
+                {
+                    "name": "Lisa Rodriguez",
+                    "phone": "+1-555-1002", 
+                    "email": "lisa.rodriguez@globalhardware.com"
+                },
+                {
+                    "name": "David Kim",
+                    "phone": "+1-555-1003",
+                    "email": "david.kim@globalhardware.com"
+                }
+            ]
+        }
+        
+        try:
+            response = requests.post(
+                f"{self.base_url}/suppliers",
+                json=multi_contact_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                if 'id' in data and len(data['id']) == 36:
+                    self.created_supplier_ids.append(data['id'])
+                    
+                    # Verify all contacts are preserved
+                    success = True
+                    errors = []
+                    
+                    if len(data.get('contacts', [])) != 3:
+                        success = False
+                        errors.append(f"Expected 3 contacts, got {len(data.get('contacts', []))}")
+                    else:
+                        for i, contact in enumerate(data['contacts']):
+                            expected_contact = multi_contact_data['contacts'][i]
+                            if (contact.get('name') != expected_contact['name'] or
+                                contact.get('phone') != expected_contact['phone'] or
+                                contact.get('email') != expected_contact['email']):
+                                success = False
+                                errors.append(f"Contact {i} data mismatch")
+                    
+                    if success:
+                        self.log_test(
+                            "Create Supplier - Multiple Contacts",
+                            True,
+                            f"Created with 3 contacts preserved correctly",
+                            data
+                        )
+                    else:
+                        self.log_test(
+                            "Create Supplier - Multiple Contacts",
+                            False,
+                            f"Contact validation failed: {'; '.join(errors)}"
+                        )
+                else:
+                    self.log_test(
+                        "Create Supplier - Multiple Contacts",
+                        False,
+                        "No valid UUID id in response"
+                    )
+            else:
+                self.log_test(
+                    "Create Supplier - Multiple Contacts",
+                    False,
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Create Supplier - Multiple Contacts",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test 10.5: Get All Suppliers
+        print("\n--- Test 10.5: Get All Suppliers ---")
+        
+        try:
+            response = requests.get(f"{self.base_url}/suppliers")
+            
+            if response.status_code == 200:
+                data = response.json()
+                if isinstance(data, list):
+                    # Check if our created suppliers are in the list
+                    found_suppliers = 0
+                    for supplier in data:
+                        if supplier.get('id') in self.created_supplier_ids:
+                            found_suppliers += 1
+                            
+                        # Verify required fields are present
+                        required_fields = ['id', 'name', 'categories', 'contacts', 'address', 'notes', 'created_at']
+                        missing_fields = [field for field in required_fields if field not in supplier]
+                        
+                        if missing_fields:
+                            self.log_test(
+                                "Get All Suppliers - Field Validation",
+                                False,
+                                f"Missing fields in supplier {supplier.get('id', 'unknown')}: {missing_fields}"
+                            )
+                            return
+                    
+                    self.log_test(
+                        "Get All Suppliers",
+                        True,
+                        f"Retrieved {len(data)} suppliers, found {found_suppliers} of our created suppliers",
+                        {"total_count": len(data), "found_created": found_suppliers}
+                    )
+                else:
+                    self.log_test(
+                        "Get All Suppliers",
+                        False,
+                        "Response is not a list"
+                    )
+            else:
+                self.log_test(
+                    "Get All Suppliers",
+                    False,
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Get All Suppliers",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test 10.6: Get Single Supplier
+        print("\n--- Test 10.6: Get Single Supplier ---")
+        
+        if not self.created_supplier_ids:
+            self.log_test(
+                "Get Single Supplier",
+                False,
+                "No supplier IDs available for testing"
+            )
+        else:
+            # Test with existing supplier
+            supplier_id = self.created_supplier_ids[0]
+            try:
+                response = requests.get(f"{self.base_url}/suppliers/{supplier_id}")
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get('id') == supplier_id:
+                        self.log_test(
+                            "Get Single Supplier - Valid ID",
+                            True,
+                            f"Retrieved supplier: {data.get('name', 'Unknown')}",
+                            data
+                        )
+                    else:
+                        self.log_test(
+                            "Get Single Supplier - Valid ID",
+                            False,
+                            "Returned supplier ID doesn't match requested ID"
+                        )
+                else:
+                    self.log_test(
+                        "Get Single Supplier - Valid ID",
+                        False,
+                        f"HTTP {response.status_code}: {response.text}"
+                    )
+                    
+            except Exception as e:
+                self.log_test(
+                    "Get Single Supplier - Valid ID",
+                    False,
+                    f"Exception: {str(e)}"
+                )
+        
+        # Test with non-existent ID (should return 404)
+        fake_id = str(uuid.uuid4())
+        try:
+            response = requests.get(f"{self.base_url}/suppliers/{fake_id}")
+            
+            if response.status_code == 404:
+                self.log_test(
+                    "Get Single Supplier - Non-existent ID",
+                    True,
+                    "Correctly returned 404 for non-existent supplier"
+                )
+            else:
+                self.log_test(
+                    "Get Single Supplier - Non-existent ID",
+                    False,
+                    f"Expected 404, got HTTP {response.status_code}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Get Single Supplier - Non-existent ID",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test 10.7: Update Supplier (PUT)
+        print("\n--- Test 10.7: Update Supplier ---")
+        
+        if not self.created_supplier_ids:
+            self.log_test(
+                "Update Supplier",
+                False,
+                "No supplier IDs available for testing"
+            )
+        else:
+            supplier_id = self.created_supplier_ids[0]
+            
+            # Update data
+            update_data = {
+                "name": "Updated Premium Kitchen Supplies Inc.",
+                "categories": ["Materials", "Hardware", "Coverings", "Finishes"],
+                "contacts": [
+                    {
+                        "name": "John Smith Sr.",
+                        "phone": "+1-555-0123",
+                        "email": "john.smith.sr@premiumkitchen.com"
+                    },
+                    {
+                        "name": "Sarah Johnson",
+                        "phone": "+1-555-0124", 
+                        "email": "sarah.johnson@premiumkitchen.com"
+                    },
+                    {
+                        "name": "New Contact Person",
+                        "phone": "+1-555-0125",
+                        "email": "new.contact@premiumkitchen.com"
+                    }
+                ],
+                "address": "Updated Address: 5678 New Industrial Blvd, Manufacturing District, NY 10002",
+                "notes": "Updated notes: Now offering express delivery and extended warranty options."
+            }
+            
+            try:
+                response = requests.put(
+                    f"{self.base_url}/suppliers/{supplier_id}",
+                    json=update_data,
+                    headers={"Content-Type": "application/json"}
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    
+                    # Verify the update was successful
+                    success = True
+                    errors = []
+                    
+                    if data.get('name') != update_data['name']:
+                        success = False
+                        errors.append(f"Name not updated: expected '{update_data['name']}', got '{data.get('name')}'")
+                    
+                    if data.get('categories') != update_data['categories']:
+                        success = False
+                        errors.append("Categories not updated correctly")
+                    
+                    if len(data.get('contacts', [])) != len(update_data['contacts']):
+                        success = False
+                        errors.append(f"Contacts count mismatch: expected {len(update_data['contacts'])}, got {len(data.get('contacts', []))}")
+                    
+                    if data.get('address') != update_data['address']:
+                        success = False
+                        errors.append("Address not updated")
+                    
+                    if data.get('notes') != update_data['notes']:
+                        success = False
+                        errors.append("Notes not updated")
+                    
+                    if success:
+                        self.log_test(
+                            "Update Supplier - Existing",
+                            True,
+                            "Supplier updated successfully with all fields",
+                            data
+                        )
+                    else:
+                        self.log_test(
+                            "Update Supplier - Existing",
+                            False,
+                            f"Update validation failed: {'; '.join(errors)}"
+                        )
+                else:
+                    self.log_test(
+                        "Update Supplier - Existing",
+                        False,
+                        f"HTTP {response.status_code}: {response.text}"
+                    )
+                    
+            except Exception as e:
+                self.log_test(
+                    "Update Supplier - Existing",
+                    False,
+                    f"Exception: {str(e)}"
+                )
+        
+        # Test updating non-existent supplier (upsert should create it)
+        new_supplier_id = str(uuid.uuid4())
+        upsert_data = {
+            "name": "Upserted Supplier Co.",
+            "categories": ["Materials"],
+            "contacts": [
+                {
+                    "name": "Upsert Contact",
+                    "phone": "+1-555-9999",
+                    "email": "upsert@supplier.com"
+                }
+            ],
+            "address": "Upsert Address",
+            "notes": "Created via upsert operation"
+        }
+        
+        try:
+            response = requests.put(
+                f"{self.base_url}/suppliers/{new_supplier_id}",
+                json=upsert_data,
+                headers={"Content-Type": "application/json"}
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('id') == new_supplier_id:
+                    self.created_supplier_ids.append(new_supplier_id)
+                    self.log_test(
+                        "Update Supplier - Upsert New",
+                        True,
+                        f"Successfully created new supplier via upsert: {new_supplier_id[:8]}..."
+                    )
+                else:
+                    self.log_test(
+                        "Update Supplier - Upsert New",
+                        False,
+                        "Upsert didn't return expected supplier ID"
+                    )
+            else:
+                self.log_test(
+                    "Update Supplier - Upsert New",
+                    False,
+                    f"HTTP {response.status_code}: {response.text}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Update Supplier - Upsert New",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test 10.8: Delete Supplier
+        print("\n--- Test 10.8: Delete Supplier ---")
+        
+        if not self.created_supplier_ids:
+            self.log_test(
+                "Delete Supplier",
+                False,
+                "No supplier IDs available for testing"
+            )
+        else:
+            # Test deleting existing supplier
+            supplier_id = self.created_supplier_ids[-1]  # Use last created supplier
+            
+            try:
+                response = requests.delete(f"{self.base_url}/suppliers/{supplier_id}")
+                
+                if response.status_code == 200:
+                    # Verify supplier is actually deleted
+                    verify_response = requests.get(f"{self.base_url}/suppliers/{supplier_id}")
+                    if verify_response.status_code == 404:
+                        self.created_supplier_ids.remove(supplier_id)
+                        self.log_test(
+                            "Delete Supplier - Valid ID",
+                            True,
+                            f"Supplier {supplier_id[:8]}... deleted successfully"
+                        )
+                    else:
+                        self.log_test(
+                            "Delete Supplier - Valid ID",
+                            False,
+                            "Supplier still exists after deletion"
+                        )
+                else:
+                    self.log_test(
+                        "Delete Supplier - Valid ID",
+                        False,
+                        f"HTTP {response.status_code}: {response.text}"
+                    )
+                    
+            except Exception as e:
+                self.log_test(
+                    "Delete Supplier - Valid ID",
+                    False,
+                    f"Exception: {str(e)}"
+                )
+        
+        # Test deleting non-existent supplier (should return 404)
+        fake_id = str(uuid.uuid4())
+        try:
+            response = requests.delete(f"{self.base_url}/suppliers/{fake_id}")
+            
+            if response.status_code == 404:
+                self.log_test(
+                    "Delete Supplier - Non-existent ID",
+                    True,
+                    "Correctly returned 404 for non-existent supplier"
+                )
+            else:
+                self.log_test(
+                    "Delete Supplier - Non-existent ID",
+                    False,
+                    f"Expected 404, got HTTP {response.status_code}"
+                )
+                
+        except Exception as e:
+            self.log_test(
+                "Delete Supplier - Non-existent ID",
+                False,
+                f"Exception: {str(e)}"
+            )
+
     def cleanup_test_data(self):
         """Clean up created test data"""
         print("\n=== Cleanup Test Data ===")
