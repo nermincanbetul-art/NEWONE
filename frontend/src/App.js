@@ -345,24 +345,6 @@ const MaterialsPage = () => {
     }
   };
 
-  const exportToExcel = () => {
-    const exportData = materials.map(m => ({
-      'Malzeme Adı': m.name,
-      'Marka': m.brand,
-      'Tedarikçi': m.supplier,
-      'Birim Fiyat': m.unit_price,
-      'Birim Tipi': m.unit_type,
-      'Sheet Size': m.sheet_size || '',
-      'Renkler': (m.colors || []).join(', ')
-    }));
-    
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Malzemeler');
-    XLSX.writeFile(wb, `Malzemeler_${new Date().toISOString().split('T')[0]}.xlsx`);
-    toast.success('Excel dosyası indirildi');
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -370,19 +352,14 @@ const MaterialsPage = () => {
           <h1 className="text-3xl font-bold text-neutral-800">Malzemeler</h1>
           <p className="text-neutral-600 mt-1">Malzeme kütüphanesini yönetin</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={exportToExcel} className="bg-green-50 hover:bg-green-100">
-            <Download size={16} className="mr-2" />
-            Excel İndir
-          </Button>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-amber-600 hover:bg-amber-700" data-testid="add-material-btn">
-                <Plus size={16} className="mr-2" />
-                Yeni Malzeme
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-amber-600 hover:bg-amber-700" data-testid="add-material-btn">
+              <Plus size={16} className="mr-2" />
+              Yeni Malzeme
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? 'Malzeme Düzenle' : 'Yeni Malzeme Ekle'}</DialogTitle>
             </DialogHeader>
