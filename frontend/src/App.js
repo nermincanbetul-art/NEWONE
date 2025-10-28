@@ -1150,13 +1150,13 @@ const FinishesPage = () => {
             Excel İndir
           </Button>
           <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-indigo-600 hover:bg-indigo-700">
-              <Plus size={16} className="mr-2" />
-              Yeni Finish
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
+            <DialogTrigger asChild>
+              <Button className="bg-indigo-600 hover:bg-indigo-700">
+                <Plus size={16} className="mr-2" />
+                Yeni Finish
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? 'Finish Düzenle' : 'Yeni Finish Ekle'}</DialogTitle>
             </DialogHeader>
