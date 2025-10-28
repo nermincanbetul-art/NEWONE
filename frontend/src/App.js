@@ -2622,6 +2622,12 @@ const SuppliersPage = () => {
                       value={contact.email}
                       onChange={(e) => updateContact(idx, 'email', e.target.value)}
                     />
+                    <Textarea
+                      placeholder="Kişiye özel notlar"
+                      value={contact.notes || ''}
+                      onChange={(e) => updateContact(idx, 'notes', e.target.value)}
+                      rows={2}
+                    />
                   </div>
                 </Card>
               ))}
