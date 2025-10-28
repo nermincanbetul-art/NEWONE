@@ -2512,6 +2512,23 @@ const SuppliersPage = () => {
     setFormData({ ...formData, categories: cats });
   };
 
+  const getProductsBySupplier = (supplierName, category) => {
+    if (!supplierName) return [];
+    
+    switch(category) {
+      case 'Materials':
+        return materials.filter(m => m.supplier === supplierName);
+      case 'Hardware':
+        return hardware.filter(h => h.supplier === supplierName);
+      case 'Coverings':
+        return coverings.filter(c => c.supplier === supplierName);
+      case 'Finishes':
+        return finishes.filter(f => f.supplier === supplierName);
+      default:
+        return [];
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
