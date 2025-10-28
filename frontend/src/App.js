@@ -2626,6 +2626,46 @@ const SuppliersPage = () => {
               </div>
             </div>
 
+            {/* Products by Category */}
+            {editingSupplier && (
+              <div>
+                <Label className="text-lg font-semibold">📦 Bu Tedarikçinin Ürünleri</Label>
+                <Accordion type="single" collapsible className="mt-2">
+                  {['Materials', 'Hardware', 'Coverings', 'Finishes'].map((category) => {
+                    const products = getProductsBySupplier(editingSupplier.name, category);
+                    if (products.length === 0) return null;
+                    
+                    return (
+                      <AccordionItem key={category} value={category}>
+                        <AccordionTrigger className="text-sm">
+                          {category} ({products.length} ürün)
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <div className="space-y-1 pl-4">
+                            {products.map((product) => (
+                              <div key={product.id} className="text-sm text-neutral-600 py-1 border-b">
+                                <span className="font-medium">{product.name}</span>
+                                {product.brand && <span className="text-neutral-500"> - {product.brand}</span>}
+                                <span className="text-green-600 ml-2">
+                                  ${product.unit_price?.toFixed(2)}/{product.unit_type}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    );
+                  })}
+                </Accordion>
+                {getProductsBySupplier(editingSupplier.name, 'Materials').length === 0 &&
+                 getProductsBySupplier(editingSupplier.name, 'Hardware').length === 0 &&
+                 getProductsBySupplier(editingSupplier.name, 'Coverings').length === 0 &&
+                 getProductsBySupplier(editingSupplier.name, 'Finishes').length === 0 && (
+                  <p className="text-sm text-neutral-500 italic mt-2">Bu tedarikçiye ait ürün bulunamadı</p>
+                )}
+              </div>
+            )}
+
             <div>
               <div className="flex justify-between items-center mb-2">
                 <Label>İletişim Kişileri</Label>
