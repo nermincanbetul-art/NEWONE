@@ -1325,11 +1325,65 @@ const HardwarePage = () => {
               </div>
               <div>
                 <Label>Tedarikçi</Label>
-                <Input value={formData.supplier} onChange={(e) => setFormData({...formData, supplier: e.target.value})} required data-testid="hardware-supplier-input" />
+                <div className="flex gap-2">
+                  <Select 
+                    value={formData.supplier} 
+                    onValueChange={(val) => {
+                      if (val === '__create_new__') {
+                        setQuickSupplierOpen(true);
+                      } else {
+                        setFormData({...formData, supplier: val});
+                      }
+                    }}
+                  >
+                    <SelectTrigger data-testid="hardware-supplier-select" className="flex-1">
+                      <SelectValue placeholder="Tedarikçi seçin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__create_new__" className="text-green-600 font-semibold">
+                        + Yeni Tedarikçi Ekle
+                      </SelectItem>
+                      {suppliers.map((supplier) => (
+                        <SelectItem key={supplier.id} value={supplier.name}>
+                          {supplier.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="hardware-submit-btn">
                 {editingId ? 'Güncelle' : 'Kaydet'}
               </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Quick Supplier Create Dialog */}
+        <Dialog open={quickSupplierOpen} onOpenChange={setQuickSupplierOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Hızlı Tedarikçi Ekle</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleQuickSupplierCreate} className="space-y-4">
+              <div>
+                <Label>Tedarikçi Adı</Label>
+                <Input
+                  value={quickSupplierName}
+                  onChange={(e) => setQuickSupplierName(e.target.value)}
+                  placeholder="Firma adı"
+                  required
+                  autoFocus
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" onClick={() => setQuickSupplierOpen(false)} className="flex-1">
+                  İptal
+                </Button>
+                <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700">
+                  Ekle
+                </Button>
+              </div>
             </form>
           </DialogContent>
         </Dialog>
