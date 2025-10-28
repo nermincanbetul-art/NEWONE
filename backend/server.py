@@ -393,6 +393,74 @@ async def delete_material(material_id: str):
         raise HTTPException(status_code=404, detail="Material not found")
     return {"message": "Material deleted"}
 
+@api_router.post("/materials/csv-import")
+async def import_materials_csv(file: UploadFile = File(...)):
+    if not file.filename.endswith('.csv'):
+        raise HTTPException(status_code=400, detail="File must be CSV")
+    
+    content = await file.read()
+    decoded = content.decode('utf-8-sig')  # Handle BOM
+    csv_reader = csv.DictReader(io.StringIO(decoded))
+    
+    added = 0
+    updated = 0
+    errors = []
+    
+    for row_num, row in enumerate(csv_reader, start=2):
+        try:
+            name = row.get('name', '').strip()
+            brand = row.get('brand', '').strip()
+            supplier = row.get('supplier', '').strip()
+            
+            if not name or not brand or not supplier:
+                errors.append(f"Row {row_num}: Missing required fields (name, brand, supplier)")
+                continue
+            
+            # Check if exists (name + brand + supplier match)
+            existing = await db.materials.find_one({
+                "name": name,
+                "brand": brand,
+                "supplier": supplier
+            })
+            
+            # Parse colors
+            colors_str = row.get('colors', '').strip()
+            colors = [c.strip() for c in colors_str.split(',') if c.strip()] if colors_str else []
+            
+            material_data = {
+                "name": name,
+                "brand": brand,
+                "supplier": supplier,
+                "unit_price": float(row.get('unit_price', 0)),
+                "unit_type": row.get('unit_type', 'sqft').strip(),
+                "colors": colors,
+                "sheet_size": row.get('sheet_size', '').strip()
+            }
+            
+            if existing:
+                # Update
+                await db.materials.update_one(
+                    {"id": existing['id']},
+                    {"$set": material_data}
+                )
+                updated += 1
+            else:
+                # Add new
+                material_data['id'] = str(uuid.uuid4())
+                material_data['created_at'] = datetime.now(timezone.utc).isoformat()
+                await db.materials.insert_one(material_data)
+                added += 1
+                
+        except Exception as e:
+            errors.append(f"Row {row_num}: {str(e)}")
+    
+    return {
+        "added": added,
+        "updated": updated,
+        "errors": errors,
+        "total_processed": added + updated
+    }
+
 # Hardware endpoints
 @api_router.post("/hardware", response_model=Hardware)
 async def create_hardware(hardware: HardwareCreate):
