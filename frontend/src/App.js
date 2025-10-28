@@ -346,6 +346,24 @@ const MaterialsPage = () => {
     }
   };
 
+  const exportToExcel = () => {
+    const exportData = materials.map(m => ({
+      'Malzeme Adı': m.name,
+      'Marka': m.brand,
+      'Tedarikçi': m.supplier,
+      'Birim Fiyat': m.unit_price,
+      'Birim Tipi': m.unit_type,
+      'Sheet Size': m.sheet_size || '',
+      'Renkler': (m.colors || []).join(', ')
+    }));
+    
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Malzemeler');
+    XLSX.writeFile(wb, `Malzemeler_${new Date().toISOString().split('T')[0]}.xlsx`);
+    toast.success('Excel dosyası indirildi');
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
