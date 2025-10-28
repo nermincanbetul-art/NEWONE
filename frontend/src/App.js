@@ -3932,6 +3932,16 @@ const ComponentTemplatesPage = () => {
     }
   };
 
+  const handleCopyTemplate = async (id) => {
+    try {
+      await axios.post(`${API}/component-templates/${id}/copy`);
+      toast.success('Şablon kopyalandı');
+      loadTemplates();
+    } catch (error) {
+      toast.error('Şablon kopyalanamadı');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
