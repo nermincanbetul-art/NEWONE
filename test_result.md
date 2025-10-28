@@ -291,16 +291,16 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Component Template PUT endpoint"
-    - "Quick Create Dialog for Templates"
-    - "Edit Dialog for Templates"
-    - "TemplateEditorForm Component"
+    - "Component Template Copy endpoint"
+    - "Component Copy endpoint"
+    - "Part Copy endpoint"
+    - "Component Template Copy Button"
+    - "Component Copy Button"
+    - "Part Copy Button"
   stuck_tasks: []
   test_all: true
   test_priority: "high_first"
 
 agent_communication:
     - agent: "main"
-      message: "Completed the two-dialog system for component templates. Added missing PUT endpoint in backend. Cleaned old incompatible data from database. Frontend already had both dialogs implemented. UI tested manually via screenshots - quick create works, edit dialog opens correctly, part form shows properly. Ready for comprehensive backend testing."
-    - agent: "testing"
-      message: "🎯 BACKEND TESTING COMPLETE - ALL SYSTEMS WORKING PERFECTLY! Executed comprehensive test suite covering all Component Template Management System endpoints. 13/13 tests passed (100% success rate). Tested: Quick Create (POST), Get All/Single (GET), Full Edit/Upsert (PUT), Delete (DELETE), and Edge Cases. All CRUD operations working flawlessly with proper UUID handling, field validation, error responses (404s), and complex data structures (ComponentPart with dimensions dict, sub_parts, hardware_list). Backend is production-ready for the two-dialog system."
+      message: "Implemented comprehensive copy functionality for Kitchen Millwork System. Backend: Added 3 new POST endpoints for copying templates, components, and parts. All use '- Kopya' suffix. Frontend: Added copy buttons with Copy icon to template cards, component headers, and part cards. Import added for Copy icon from lucide-react. Ready for comprehensive backend testing of the 3 new copy endpoints."
