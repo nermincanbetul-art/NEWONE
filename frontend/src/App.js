@@ -346,47 +346,47 @@ const MaterialsPage = () => {
     }
   };
 
-  // CSV Export
-  const exportCSV = () => {
-    const headers = ['name', 'brand', 'supplier', 'unit_price', 'unit_type', 'colors', 'sheet_size'];
-    const csvContent = [
-      headers.join(','),
-      ...materials.map(m => [
-        `"${m.name}"`,
-        `"${m.brand}"`,
-        `"${m.supplier}"`,
-        m.unit_price,
-        m.unit_type,
-        `"${(m.colors || []).join(',')}"`,
-        `"${m.sheet_size || ''}"`
-      ].join(','))
-    ].join('\n');
+  // Excel Export
+  const exportExcel = () => {
+    const exportData = materials.map(m => ({
+      'name': m.name,
+      'brand': m.brand,
+      'supplier': m.supplier,
+      'unit_price': m.unit_price,
+      'unit_type': m.unit_type,
+      'colors': (m.colors || []).join(','),
+      'sheet_size': m.sheet_size || ''
+    }));
     
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `Malzemeler_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
-    toast.success('CSV indirildi');
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Malzemeler');
+    XLSX.writeFile(wb, `Malzemeler_${new Date().toISOString().split('T')[0]}.xlsx`);
+    toast.success('Excel indirildi');
   };
 
-  // Download Template CSV
+  // Download Template Excel
   const downloadTemplate = () => {
-    const headers = ['name', 'brand', 'supplier', 'unit_price', 'unit_type', 'colors', 'sheet_size'];
-    const example = ['"MDF AGT","AGT","Tedarikçi A",45.50,sqft,"Beyaz,Siyah",'];
-    const csvContent = [headers.join(','), example].join('\n');
+    const template = [{
+      'name': 'MDF AGT',
+      'brand': 'AGT',
+      'supplier': 'Tedarikçi A',
+      'unit_price': 45.50,
+      'unit_type': 'sqft',
+      'colors': 'Beyaz,Siyah',
+      'sheet_size': '2440x1220'
+    }];
     
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'Malzemeler_Ornek.csv';
-    link.click();
-    toast.success('Örnek CSV indirildi');
+    const ws = XLSX.utils.json_to_sheet(template);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Malzemeler');
+    XLSX.writeFile(wb, 'Malzemeler_Ornek.xlsx');
+    toast.success('Örnek Excel indirildi');
   };
 
-  // CSV Import
+  // Excel Import
   const [importResult, setImportResult] = useState(null);
-  const handleCSVImport = async (e) => {
+  const handleExcelImport = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     
@@ -399,9 +399,9 @@ const MaterialsPage = () => {
       });
       setImportResult(response.data);
       loadMaterials();
-      toast.success('CSV yüklendi!');
+      toast.success('Excel yüklendi!');
     } catch (error) {
-      toast.error('CSV yüklenemedi');
+      toast.error('Excel yüklenemedi: ' + (error.response?.data?.detail || error.message));
     }
     e.target.value = ''; // Reset input
   };
