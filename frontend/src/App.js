@@ -2397,6 +2397,18 @@ const ProjectDetailPage = () => {
     saveProject(updated);
   };
 
+  const copyComponent = async (workItemId, componentId) => {
+    try {
+      const response = await axios.post(`${API}/components/${componentId}/copy`, null, {
+        params: { project_id: id, work_item_id: workItemId }
+      });
+      toast.success('Bileşen kopyalandı');
+      loadProject();
+    } catch (error) {
+      toast.error('Bileşen kopyalanamadı');
+    }
+  };
+
   const updateComponent = (workItemId, componentId, updates) => {
     const updated = {
       ...project,
