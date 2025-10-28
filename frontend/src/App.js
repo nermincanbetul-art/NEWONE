@@ -719,23 +719,6 @@ const CoveringsPage = () => {
     }
   };
 
-  const exportToExcel = () => {
-    const exportData = coverings.map(c => ({
-      'Covering Adı': c.name,
-      'Marka': c.brand,
-      'Tedarikçi': c.supplier,
-      'Birim Fiyat': c.unit_price,
-      'Birim Tipi': c.unit_type,
-      'Renkler': (c.colors || []).join(', ')
-    }));
-    
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Coverings');
-    XLSX.writeFile(wb, `Coverings_${new Date().toISOString().split('T')[0]}.xlsx`);
-    toast.success('Excel dosyası indirildi');
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -743,19 +726,14 @@ const CoveringsPage = () => {
           <h1 className="text-3xl font-bold text-neutral-800">Coverings</h1>
           <p className="text-neutral-600 mt-1">Covering kütüphanesini yönetin (PVC Edge, Laminat, vb.)</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={exportToExcel} className="bg-green-50 hover:bg-green-100">
-            <Download size={16} className="mr-2" />
-            Excel İndir
-          </Button>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-teal-600 hover:bg-teal-700">
-                <Plus size={16} className="mr-2" />
-                Yeni Covering
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-teal-600 hover:bg-teal-700">
+              <Plus size={16} className="mr-2" />
+              Yeni Covering
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? 'Covering Düzenle' : 'Yeni Covering Ekle'}</DialogTitle>
             </DialogHeader>
