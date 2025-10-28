@@ -371,13 +371,18 @@ const MaterialsPage = () => {
           <h1 className="text-3xl font-bold text-neutral-800">Malzemeler</h1>
           <p className="text-neutral-600 mt-1">Malzeme kütüphanesini yönetin</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-amber-600 hover:bg-amber-700" data-testid="add-material-btn">
-              <Plus size={16} className="mr-2" />
-              Yeni Malzeme
-            </Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={exportToExcel} className="bg-green-50 hover:bg-green-100">
+            <Download size={16} className="mr-2" />
+            Excel İndir
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-amber-600 hover:bg-amber-700" data-testid="add-material-btn">
+                <Plus size={16} className="mr-2" />
+                Yeni Malzeme
+              </Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? 'Malzeme Düzenle' : 'Yeni Malzeme Ekle'}</DialogTitle>
