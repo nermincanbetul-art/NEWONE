@@ -597,6 +597,69 @@ async def delete_covering(covering_id: str):
         raise HTTPException(status_code=404, detail="Covering not found")
     return {"message": "Covering deleted"}
 
+@api_router.post("/coverings/csv-import")
+async def import_coverings_csv(file: UploadFile = File(...)):
+    if not file.filename.endswith('.csv'):
+        raise HTTPException(status_code=400, detail="File must be CSV")
+    
+    content = await file.read()
+    decoded = content.decode('utf-8-sig')
+    csv_reader = csv.DictReader(io.StringIO(decoded))
+    
+    added = 0
+    updated = 0
+    errors = []
+    
+    for row_num, row in enumerate(csv_reader, start=2):
+        try:
+            name = row.get('name', '').strip()
+            brand = row.get('brand', '').strip()
+            supplier = row.get('supplier', '').strip()
+            
+            if not name or not brand or not supplier:
+                errors.append(f"Row {row_num}: Missing required fields")
+                continue
+            
+            existing = await db.coverings.find_one({
+                "name": name,
+                "brand": brand,
+                "supplier": supplier
+            })
+            
+            colors_str = row.get('colors', '').strip()
+            colors = [c.strip() for c in colors_str.split(',') if c.strip()] if colors_str else []
+            
+            covering_data = {
+                "name": name,
+                "brand": brand,
+                "supplier": supplier,
+                "unit_price": float(row.get('unit_price', 0)),
+                "unit_type": row.get('unit_type', 'sqft').strip(),
+                "colors": colors
+            }
+            
+            if existing:
+                await db.coverings.update_one(
+                    {"id": existing['id']},
+                    {"$set": covering_data}
+                )
+                updated += 1
+            else:
+                covering_data['id'] = str(uuid.uuid4())
+                covering_data['created_at'] = datetime.now(timezone.utc).isoformat()
+                await db.coverings.insert_one(covering_data)
+                added += 1
+                
+        except Exception as e:
+            errors.append(f"Row {row_num}: {str(e)}")
+    
+    return {
+        "added": added,
+        "updated": updated,
+        "errors": errors,
+        "total_processed": added + updated
+    }
+
 # Finish endpoints
 @api_router.post("/finishes", response_model=Finish)
 async def create_finish(finish: FinishCreate):
