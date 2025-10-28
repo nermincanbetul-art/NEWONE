@@ -4225,6 +4225,7 @@ function App() {
           <Route path="/coverings" element={<Layout><CoveringsPage /></Layout>} />
           <Route path="/finishes" element={<Layout><FinishesPage /></Layout>} />
           <Route path="/donanim" element={<Layout><HardwarePage /></Layout>} />
+          <Route path="/tedarikciler" element={<Layout><SuppliersPage /></Layout>} />
           <Route path="/projeler" element={<Layout><ProjectsPage /></Layout>} />
           <Route path="/projeler/:id" element={<Layout><ProjectDetailPage /></Layout>} />
           <Route path="/raporlar" element={<Layout><RaporlarPage /></Layout>} />
