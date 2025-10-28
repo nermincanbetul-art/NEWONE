@@ -771,7 +771,7 @@ const CoveringsPage = () => {
                 <Label>Tedarikçi</Label>
                 <div className="flex gap-2">
                   <Select 
-                    value={formData.supplier} 
+                    value={formData.supplier || undefined} 
                     onValueChange={(val) => {
                       if (val === '__create_new__') {
                         setQuickSupplierOpen(true);
@@ -1126,7 +1126,7 @@ const FinishesPage = () => {
                 <Label>Tedarikçi</Label>
                 <div className="flex gap-2">
                   <Select 
-                    value={formData.supplier} 
+                    value={formData.supplier || undefined} 
                     onValueChange={(val) => {
                       if (val === '__create_new__') {
                         setQuickSupplierOpen(true);
@@ -1501,7 +1501,7 @@ const HardwarePage = () => {
                 <Label>Tedarikçi</Label>
                 <div className="flex gap-2">
                   <Select 
-                    value={formData.supplier} 
+                    value={formData.supplier || undefined} 
                     onValueChange={(val) => {
                       if (val === '__create_new__') {
                         setQuickSupplierOpen(true);
