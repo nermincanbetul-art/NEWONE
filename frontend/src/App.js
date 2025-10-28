@@ -773,13 +773,13 @@ const CoveringsPage = () => {
             Excel İndir
           </Button>
           <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-teal-600 hover:bg-teal-700">
-              <Plus size={16} className="mr-2" />
-              Yeni Covering
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
+            <DialogTrigger asChild>
+              <Button className="bg-teal-600 hover:bg-teal-700">
+                <Plus size={16} className="mr-2" />
+                Yeni Covering
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingId ? 'Covering Düzenle' : 'Yeni Covering Ekle'}</DialogTitle>
             </DialogHeader>
