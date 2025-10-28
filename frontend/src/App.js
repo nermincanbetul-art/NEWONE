@@ -2619,6 +2619,24 @@ const SuppliersPage = () => {
     }
   };
 
+  const exportToExcel = () => {
+    const exportData = suppliers.map(s => ({
+      'Tedarikçi Adı': s.name,
+      'Kategoriler': (s.categories || []).join(', '),
+      'Adres': s.address || '',
+      'Notlar': s.notes || '',
+      'İletişim Kişileri': (s.contacts || []).map(c => 
+        `${c.name || ''} - ${c.phone || ''} - ${c.email || ''} ${c.notes ? `(${c.notes})` : ''}`
+      ).join(' | ')
+    }));
+    
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Tedarikçiler');
+    XLSX.writeFile(wb, `Tedarikçiler_${new Date().toISOString().split('T')[0]}.xlsx`);
+    toast.success('Excel dosyası indirildi');
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -2626,7 +2644,12 @@ const SuppliersPage = () => {
           <h1 className="text-3xl font-bold text-neutral-800">Tedarikçiler</h1>
           <p className="text-neutral-600 mt-1">Tedarikçi firmalarınızı ve iletişim bilgilerini yönetin</p>
         </div>
-        <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { resetForm(); setDialogOpen(true); }}>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={exportToExcel} className="bg-green-50 hover:bg-green-100">
+            <Download size={16} className="mr-2" />
+            Excel İndir
+          </Button>
+          <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { resetForm(); setDialogOpen(true); }}>
           <Plus size={16} className="mr-2" />
           Yeni Tedarikçi
         </Button>
