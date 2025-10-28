@@ -1364,6 +1364,61 @@ const FinishesPage = () => {
     }
   };
 
+  const exportExcel = () => {
+    const exportData = finishes.map(f => ({
+      'name': f.name,
+      'brand': f.brand,
+      'supplier': f.supplier,
+      'unit_price': f.unit_price,
+      'unit_type': f.unit_type,
+      'colors': (f.colors || []).join(',')
+    }));
+    
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Finishes');
+    XLSX.writeFile(wb, `Finishes_${new Date().toISOString().split('T')[0]}.xlsx`);
+    toast.success('Excel indirildi');
+  };
+
+  const downloadTemplate = () => {
+    const template = [{
+      'name': 'Vernik Mat',
+      'brand': 'ABC',
+      'supplier': 'Tedarikçi A',
+      'unit_price': 25.00,
+      'unit_type': 'litre',
+      'colors': 'Şeffaf'
+    }];
+    
+    const ws = XLSX.utils.json_to_sheet(template);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Finishes');
+    XLSX.writeFile(wb, 'Finishes_Ornek.xlsx');
+    toast.success('Örnek Excel indirildi');
+  };
+
+  const [importResult, setImportResult] = useState(null);
+  const handleExcelImport = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+      const response = await axios.post(`${API}/finishes/csv-import`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setImportResult(response.data);
+      loadFinishes();
+      toast.success('Excel yüklendi!');
+    } catch (error) {
+      toast.error('Excel yüklenemedi: ' + (error.response?.data?.detail || error.message));
+    }
+    e.target.value = '';
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
