@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Implement Supplier (Tedarikçi) management system with CRUD operations. Suppliers should have: name, categories (Materials/Hardware/Coverings/Finishes - multi-select), multiple contacts (name, phone, email), address, and notes. Then add CSV import functionality for Materials, Hardware, Coverings, and Finishes with supplier information. CSV update logic: if name + brand + supplier match, update; otherwise create new entry."
+user_problem_statement: "Implement GC (General Contractor) List management system. GC List should have: name, multiple contacts (name, phone, email, notes), address, and notes. Include full CRUD operations and Excel import/export functionality. Sort alphabetically by name. Add to main navigation menu at the end (before Settings)."
 
 backend:
   - task: "Supplier CRUD endpoints"
