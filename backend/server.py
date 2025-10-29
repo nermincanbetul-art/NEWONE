@@ -926,6 +926,88 @@ async def delete_general_contractor(gc_id: str):
         raise HTTPException(status_code=404, detail="General Contractor not found")
     return {"message": "General Contractor deleted"}
 
+# General Contractors Excel Import/Export
+@api_router.post("/general-contractors/import-excel")
+async def import_general_contractors_excel(file: UploadFile = File(...)):
+    if not file.filename.endswith(('.xlsx', '.xls')):
+        raise HTTPException(status_code=400, detail="File must be Excel format (.xlsx or .xls)")
+    
+    content = await file.read()
+    added = 0
+    updated = 0
+    errors = []
+    
+    try:
+        from openpyxl import load_workbook
+        wb = load_workbook(filename=BytesIO(content))
+        ws = wb.active
+        
+        headers = [cell.value for cell in ws[1]]
+        
+        for row_num, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+            try:
+                row_data = dict(zip(headers, row))
+                
+                name = str(row_data.get('name', '')).strip()
+                if not name:
+                    errors.append(f"Row {row_num}: Missing name")
+                    continue
+                
+                # Check if GC already exists by name
+                existing = await db.general_contractors.find_one({"name": name})
+                
+                # Parse contacts
+                contacts = []
+                contact_names = str(row_data.get('contact_names', '')).strip()
+                contact_phones = str(row_data.get('contact_phones', '')).strip()
+                contact_emails = str(row_data.get('contact_emails', '')).strip()
+                contact_notes = str(row_data.get('contact_notes', '')).strip()
+                
+                if contact_names:
+                    names_list = [n.strip() for n in contact_names.split(';') if n.strip()]
+                    phones_list = [p.strip() for p in contact_phones.split(';')] if contact_phones else []
+                    emails_list = [e.strip() for e in contact_emails.split(';')] if contact_emails else []
+                    notes_list = [n.strip() for n in contact_notes.split(';')] if contact_notes else []
+                    
+                    for i, contact_name in enumerate(names_list):
+                        contacts.append({
+                            "name": contact_name,
+                            "phone": phones_list[i] if i < len(phones_list) else "",
+                            "email": emails_list[i] if i < len(emails_list) else "",
+                            "notes": notes_list[i] if i < len(notes_list) else ""
+                        })
+                
+                gc_data = {
+                    "name": name,
+                    "contacts": contacts,
+                    "address": str(row_data.get('address', '')).strip(),
+                    "notes": str(row_data.get('notes', '')).strip()
+                }
+                
+                if existing:
+                    await db.general_contractors.update_one(
+                        {"id": existing['id']},
+                        {"$set": gc_data}
+                    )
+                    updated += 1
+                else:
+                    gc_data['id'] = str(uuid.uuid4())
+                    gc_data['created_at'] = datetime.now(timezone.utc).isoformat()
+                    await db.general_contractors.insert_one(gc_data)
+                    added += 1
+                    
+            except Exception as e:
+                errors.append(f"Row {row_num}: {str(e)}")
+                
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error processing file: {str(e)}")
+    
+    return {
+        "added": added,
+        "updated": updated,
+        "errors": errors
+    }
+
 # Bid Report endpoints
 @api_router.post("/bid-reports", response_model=BidReport)
 async def create_bid_report(report: BidReportCreate):
