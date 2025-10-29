@@ -375,14 +375,12 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Supplier CRUD endpoints"
-    - "Suppliers Page (Tedarikçiler)"
+    - "GC CRUD endpoints"
+    - "GC Excel Import endpoint"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
     - agent: "main"
-      message: "Implemented Supplier (Tedarikçi) management system. Backend: Created Supplier model with SupplierContact sub-model, added full CRUD endpoints (POST, GET, PUT, DELETE). Frontend: Created SuppliersPage with card view, add/edit dialog featuring dynamic contact form (multiple contacts), category multi-select, address and notes fields. Added to sidebar menu. Backend needs testing. CSV import feature will be added next."
-    - agent: "testing"
-      message: "✅ BACKEND TESTING COMPLETE: Supplier CRUD endpoints fully tested and working. All 8 supplier test scenarios passed including: creation with all/minimal fields, multiple contacts/categories, GET operations, UPDATE with upsert, DELETE with proper 404 handling, UUID generation, and datetime handling. Backend implementation is solid and ready for frontend integration."
+      message: "Implemented complete GC (General Contractor) List feature. Backend: Created GeneralContractor model with GCContact sub-model, added full CRUD endpoints with alphabetical sorting on GET, implemented Excel import endpoint supporting multiple contacts via semicolon-separated format. Frontend: Created GCListPage with card view, add/edit dialog with dynamic contact form, Excel import/export (export, template download, import), added navigation link at end of menu before Settings. Screenshot verified - UI renders correctly. Ready for comprehensive backend testing."
