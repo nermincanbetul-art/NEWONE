@@ -2266,13 +2266,75 @@ const ProjectsPage = () => {
               </div>
               <div>
                 <Label>Teklif Verenler (Bidders)</Label>
-                <Input value={formData.bidders} onChange={(e) => setFormData({...formData, bidders: e.target.value})} placeholder="Firma adlarını virgülle ayırın" />
+                <div className="flex gap-2">
+                  <Select value={formData.bidders || undefined} onValueChange={(value) => setFormData({...formData, bidders: value})}>
+                    <SelectTrigger className="flex-1">
+                      <SelectValue placeholder="GC Seçin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {gcs.map((gc) => (
+                        <SelectItem key={gc.id} value={gc.name}>
+                          {gc.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setGCDialogOpen(true)}>
+                    <Plus size={14} className="mr-1" />
+                    Yeni GC
+                  </Button>
+                </div>
               </div>
               <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" data-testid="project-submit-btn">Oluştur</Button>
             </form>
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Quick Add GC Dialog */}
+      <Dialog open={gcDialogOpen} onOpenChange={setGCDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Hızlı GC Ekle</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleQuickAddGC} className="space-y-4">
+            <div>
+              <Label>GC Adı *</Label>
+              <Input
+                value={newGCData.name}
+                onChange={(e) => setNewGCData({...newGCData, name: e.target.value})}
+                placeholder="Firma adı"
+                required
+              />
+            </div>
+            <div>
+              <Label>Telefon</Label>
+              <Input
+                value={newGCData.phone}
+                onChange={(e) => setNewGCData({...newGCData, phone: e.target.value})}
+                placeholder="İsteğe bağlı"
+              />
+            </div>
+            <div>
+              <Label>Email</Label>
+              <Input
+                type="email"
+                value={newGCData.email}
+                onChange={(e) => setNewGCData({...newGCData, email: e.target.value})}
+                placeholder="İsteğe bağlı"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => { setGCDialogOpen(false); setNewGCData({ name: '', phone: '', email: '' }); }}>
+                İptal
+              </Button>
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+                Ekle
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {projects.map((project) => (
