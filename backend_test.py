@@ -19,6 +19,7 @@ class ComponentTemplateAPITester:
         self.base_url = BACKEND_URL
         self.created_template_ids = []
         self.created_supplier_ids = []
+        self.created_gc_ids = []
         self.test_results = []
         
     def log_test(self, test_name, success, message="", response_data=None):
