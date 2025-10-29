@@ -2868,6 +2868,8 @@ class ComponentTemplateAPITester:
         self.test_copy_component_template()
         self.test_copy_component_and_part()
         self.test_supplier_crud_operations()
+        self.test_gc_crud_operations()
+        self.test_gc_excel_import()
         
         # Summary
         print("\n" + "=" * 80)
