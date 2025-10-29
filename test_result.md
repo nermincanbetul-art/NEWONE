@@ -265,6 +265,18 @@ frontend:
           agent: "main"
           comment: "Created GCListPage component with full CRUD interface. Features: GC cards showing name, contacts, address, notes; add/edit dialog with dynamic contact form (multiple contacts can be added); Excel import/export with template download; alphabetic sorting. Added to menu (at the end before Settings) and routes (/gc-listesi). Screenshot verified - page renders correctly."
 
+  - task: "GC Selection in Projects"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Integrated GC selection into ProjectsPage. Changed 'Teklif Verenler (Bidders)' field from text input to Select dropdown populated from GC list. Added 'Yeni GC' button with quick-add dialog (name, phone, email fields). Quick-add automatically selects newly created GC. Screenshot verified - both GC selector and quick-add dialog working correctly."
+
   - task: "GC Excel Import/Export Frontend"
     implemented: true
     working: "NA"
