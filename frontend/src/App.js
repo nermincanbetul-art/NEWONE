@@ -2121,7 +2121,10 @@ const HardwarePage = () => {
 // Projects List Page
 const ProjectsPage = () => {
   const [projects, setProjects] = useState([]);
+  const [gcs, setGCs] = useState([]);
   const [open, setOpen] = useState(false);
+  const [gcDialogOpen, setGCDialogOpen] = useState(false);
+  const [newGCData, setNewGCData] = useState({ name: '', phone: '', email: '' });
   const [formData, setFormData] = useState({ 
     name: '', 
     description: '', 
@@ -2134,8 +2137,51 @@ const ProjectsPage = () => {
 
   useEffect(() => {
     loadProjects();
+    loadGCs();
     initSampleData();
   }, []);
+
+  const loadGCs = async () => {
+    try {
+      const response = await axios.get(`${API}/general-contractors`);
+      setGCs(response.data);
+    } catch (error) {
+      console.error('GC listesi yüklenemedi');
+    }
+  };
+
+  const handleQuickAddGC = async (e) => {
+    e.preventDefault();
+    if (!newGCData.name) {
+      toast.error('GC adı gerekli');
+      return;
+    }
+
+    try {
+      const gcData = {
+        name: newGCData.name,
+        contacts: newGCData.phone || newGCData.email ? [{
+          name: '',
+          phone: newGCData.phone || '',
+          email: newGCData.email || '',
+          notes: ''
+        }] : [],
+        address: '',
+        notes: ''
+      };
+
+      const response = await axios.post(`${API}/general-contractors`, gcData);
+      toast.success('GC eklendi');
+      setGCDialogOpen(false);
+      setNewGCData({ name: '', phone: '', email: '' });
+      loadGCs();
+      
+      // Otomatik olarak yeni eklenen GC'yi seç
+      setFormData({ ...formData, bidders: response.data.name });
+    } catch (error) {
+      toast.error('GC eklenemedi');
+    }
+  };
 
   const initSampleData = async () => {
     try {
