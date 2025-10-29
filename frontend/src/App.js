@@ -3224,6 +3224,360 @@ const SuppliersPage = () => {
   );
 };
 
+// GC List Page (General Contractors)
+const GCListPage = () => {
+  const [gcs, setGCs] = useState([]);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingGC, setEditingGC] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    contacts: [{ name: '', phone: '', email: '', notes: '' }],
+    address: '',
+    notes: ''
+  });
+
+  useEffect(() => {
+    loadGCs();
+  }, []);
+
+  const loadGCs = async () => {
+    try {
+      const response = await axios.get(`${API}/general-contractors`);
+      setGCs(response.data);
+    } catch (error) {
+      toast.error('GC listesi yüklenemedi');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingGC) {
+        await axios.put(`${API}/general-contractors/${editingGC.id}`, formData);
+        toast.success('GC güncellendi');
+      } else {
+        await axios.post(`${API}/general-contractors`, formData);
+        toast.success('GC eklendi');
+      }
+      setDialogOpen(false);
+      resetForm();
+      loadGCs();
+    } catch (error) {
+      toast.error('İşlem başarısız');
+    }
+  };
+
+  const handleEdit = (gc) => {
+    setEditingGC(gc);
+    setFormData({
+      name: gc.name,
+      contacts: gc.contacts.length > 0 
+        ? gc.contacts.map(c => ({...c, notes: c.notes || ''}))
+        : [{ name: '', phone: '', email: '', notes: '' }],
+      address: gc.address || '',
+      notes: gc.notes || ''
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Bu GC\'yi silmek istediğinizden emin misiniz?')) return;
+    try {
+      await axios.delete(`${API}/general-contractors/${id}`);
+      toast.success('GC silindi');
+      loadGCs();
+    } catch (error) {
+      toast.error('Silme işlemi başarısız');
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      contacts: [{ name: '', phone: '', email: '', notes: '' }],
+      address: '',
+      notes: ''
+    });
+    setEditingGC(null);
+  };
+
+  const addContact = () => {
+    setFormData({
+      ...formData,
+      contacts: [...formData.contacts, { name: '', phone: '', email: '', notes: '' }]
+    });
+  };
+
+  const removeContact = (index) => {
+    setFormData({
+      ...formData,
+      contacts: formData.contacts.filter((_, i) => i !== index)
+    });
+  };
+
+  const updateContact = (index, field, value) => {
+    const newContacts = [...formData.contacts];
+    newContacts[index][field] = value;
+    setFormData({ ...formData, contacts: newContacts });
+  };
+
+  // Excel Export
+  const exportToExcel = () => {
+    const exportData = gcs.map(gc => {
+      const contactNames = gc.contacts.map(c => c.name).join('; ');
+      const contactPhones = gc.contacts.map(c => c.phone || '').join('; ');
+      const contactEmails = gc.contacts.map(c => c.email || '').join('; ');
+      const contactNotes = gc.contacts.map(c => c.notes || '').join('; ');
+      
+      return {
+        name: gc.name,
+        contact_names: contactNames,
+        contact_phones: contactPhones,
+        contact_emails: contactEmails,
+        contact_notes: contactNotes,
+        address: gc.address || '',
+        notes: gc.notes || ''
+      };
+    });
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'GC List');
+    XLSX.writeFile(wb, 'gc-listesi.xlsx');
+    toast.success('Excel dosyası indirildi');
+  };
+
+  // Download Template
+  const downloadTemplate = () => {
+    const template = [{
+      name: 'Örnek GC Adı',
+      contact_names: 'Ali Veli; Ayşe Yılmaz',
+      contact_phones: '555-1234; 555-5678',
+      contact_emails: 'ali@example.com; ayse@example.com',
+      contact_notes: 'Proje yöneticisi; Satış temsilcisi',
+      address: '123 Örnek Cad. No:45 İstanbul',
+      notes: 'Önemli notlar'
+    }];
+
+    const ws = XLSX.utils.json_to_sheet(template);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Template');
+    XLSX.writeFile(wb, 'gc-listesi-template.xlsx');
+    toast.success('Şablon dosyası indirildi');
+  };
+
+  // Excel Import
+  const handleImport = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await axios.post(`${API}/general-contractors/import-excel`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      toast.success(`İçe aktarma tamamlandı: ${response.data.added} eklendi, ${response.data.updated} güncellendi`);
+      if (response.data.errors.length > 0) {
+        console.error('Import errors:', response.data.errors);
+        toast.warning(`${response.data.errors.length} satırda hata oluştu`);
+      }
+      loadGCs();
+    } catch (error) {
+      toast.error('İçe aktarma başarısız');
+    }
+    
+    e.target.value = '';
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-neutral-800">GC Listesi</h1>
+          <p className="text-neutral-600 mt-1">General Contractor listesini yönetin</p>
+        </div>
+        <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => { resetForm(); setDialogOpen(true); }}>
+          <Plus size={16} className="mr-2" />
+          Yeni GC Ekle
+        </Button>
+      </div>
+
+      {/* Excel Import/Export Card */}
+      <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <FileText size={20} className="text-green-600" />
+            Excel İçe/Dışa Aktarma
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex gap-3">
+          <Button onClick={exportToExcel} variant="outline" className="border-green-600 text-green-700 hover:bg-green-50">
+            <Download size={16} className="mr-2" />
+            Excel İndir
+          </Button>
+          <Button onClick={downloadTemplate} variant="outline" className="border-blue-600 text-blue-700 hover:bg-blue-50">
+            <FileText size={16} className="mr-2" />
+            Örnek Excel İndir
+          </Button>
+          <label>
+            <Button variant="outline" className="border-amber-600 text-amber-700 hover:bg-amber-50" asChild>
+              <span>
+                <Plus size={16} className="mr-2" />
+                Excel Yükle
+              </span>
+            </Button>
+            <input type="file" accept=".xlsx,.xls" onChange={handleImport} className="hidden" />
+          </label>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {gcs.map((gc) => (
+          <Card key={gc.id} className="hover:shadow-lg transition">
+            <CardHeader>
+              <CardTitle className="text-lg">{gc.name}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3 text-sm">
+                {gc.contacts?.length > 0 && (
+                  <div>
+                    <p className="font-semibold mb-1">İletişim:</p>
+                    {gc.contacts.map((contact, idx) => (
+                      <div key={idx} className="text-xs text-neutral-600 ml-2 mb-2">
+                        {contact.name && <p>• {contact.name}</p>}
+                        {contact.phone && <p className="ml-3">{contact.phone}</p>}
+                        {contact.email && <p className="ml-3">{contact.email}</p>}
+                        {contact.notes && <p className="ml-3 text-neutral-500 italic">{contact.notes}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {gc.address && (
+                  <div>
+                    <p className="font-semibold">Adres:</p>
+                    <p className="text-neutral-600">{gc.address}</p>
+                  </div>
+                )}
+                {gc.notes && (
+                  <div>
+                    <p className="font-semibold">Notlar:</p>
+                    <p className="text-neutral-600">{gc.notes}</p>
+                  </div>
+                )}
+              </div>
+              <div className="flex gap-2 mt-4">
+                <Button size="sm" onClick={() => handleEdit(gc)}>
+                  Düzenle
+                </Button>
+                <Button variant="destructive" size="sm" onClick={() => handleDelete(gc.id)}>
+                  <Trash2 size={14} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Add/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingGC ? 'GC Düzenle' : 'Yeni GC Ekle'}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label>GC Adı</Label>
+              <Input
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Firma adı"
+                required
+              />
+            </div>
+
+            <div>
+              <div className="flex justify-between items-center mb-2">
+                <Label>İletişim Kişileri</Label>
+                <Button type="button" size="sm" variant="outline" onClick={addContact}>
+                  <Plus size={14} className="mr-1" /> Kişi Ekle
+                </Button>
+              </div>
+              {formData.contacts.map((contact, idx) => (
+                <Card key={idx} className="p-3 mb-3">
+                  <div className="flex justify-between items-start mb-2">
+                    <Label className="text-sm font-semibold">İletişim {idx + 1}</Label>
+                    {formData.contacts.length > 1 && (
+                      <Button type="button" size="sm" variant="ghost" onClick={() => removeContact(idx)}>
+                        <Trash2 size={12} />
+                      </Button>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Input
+                      value={contact.name}
+                      onChange={(e) => updateContact(idx, 'name', e.target.value)}
+                      placeholder="İsim"
+                    />
+                    <Input
+                      value={contact.phone}
+                      onChange={(e) => updateContact(idx, 'phone', e.target.value)}
+                      placeholder="Telefon"
+                    />
+                    <Input
+                      value={contact.email}
+                      onChange={(e) => updateContact(idx, 'email', e.target.value)}
+                      placeholder="Email"
+                      type="email"
+                    />
+                    <Textarea
+                      value={contact.notes}
+                      onChange={(e) => updateContact(idx, 'notes', e.target.value)}
+                      placeholder="Kişi hakkında notlar"
+                      rows={2}
+                    />
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            <div>
+              <Label>Adres</Label>
+              <Textarea
+                value={formData.address}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                placeholder="Firma adresi"
+                rows={2}
+              />
+            </div>
+
+            <div>
+              <Label>Notlar</Label>
+              <Textarea
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                placeholder="Genel notlar"
+                rows={3}
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>
+                İptal
+              </Button>
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+                {editingGC ? 'Güncelle' : 'Ekle'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
 // Ayarlar (Settings) Page - Time Calculation Coefficients
 const AyarlarPage = () => {
   const [coefficients, setCoefficients] = useState(null);
