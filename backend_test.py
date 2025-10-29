@@ -2892,7 +2892,7 @@ class ComponentTemplateAPITester:
                 print(f"  • {test['test']}: {test['message']}")
         
         # Cleanup
-        if self.created_template_ids or self.created_supplier_ids:
+        if self.created_template_ids or self.created_supplier_ids or self.created_gc_ids:
             self.cleanup_test_data()
         
         return passed == total
