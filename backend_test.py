@@ -1877,6 +1877,18 @@ class ComponentTemplateAPITester:
                     print(f"❌ Failed to cleanup supplier: {supplier_id[:8]}...")
             except Exception as e:
                 print(f"❌ Exception during cleanup of {supplier_id[:8]}...: {str(e)}")
+        
+        # Cleanup general contractors
+        for gc_id in self.created_gc_ids[:]:
+            try:
+                response = requests.delete(f"{self.base_url}/general-contractors/{gc_id}")
+                if response.status_code == 200:
+                    self.created_gc_ids.remove(gc_id)
+                    print(f"✅ Cleaned up GC: {gc_id[:8]}...")
+                else:
+                    print(f"❌ Failed to cleanup GC: {gc_id[:8]}...")
+            except Exception as e:
+                print(f"❌ Exception during cleanup of {gc_id[:8]}...: {str(e)}")
     
     def run_all_tests(self):
         """Run all tests in sequence"""
