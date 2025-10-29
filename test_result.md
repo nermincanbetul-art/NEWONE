@@ -105,6 +105,30 @@
 user_problem_statement: "Implement GC (General Contractor) List management system. GC List should have: name, multiple contacts (name, phone, email, notes), address, and notes. Include full CRUD operations and Excel import/export functionality. Sort alphabetically by name. Add to main navigation menu at the end (before Settings)."
 
 backend:
+  - task: "GC CRUD endpoints"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added GeneralContractor model with GCContact sub-model. Created full CRUD: POST /api/general-contractors, GET /api/general-contractors (with alphabetical sorting), GET /api/general-contractors/{id}, PUT /api/general-contractors/{id}, DELETE /api/general-contractors/{id}. GC has name, contacts (array of objects with name, phone, email, notes), address, notes."
+
+  - task: "GC Excel Import endpoint"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added POST /api/general-contractors/import-excel endpoint. Accepts .xlsx files. Parses contacts as semicolon-separated values for multiple contacts. Updates existing GC by name, otherwise creates new. Returns added, updated counts and error list."
+
   - task: "Supplier CRUD endpoints"
     implemented: true
     working: true
