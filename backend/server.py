@@ -136,6 +136,27 @@ class SupplierCreate(BaseModel):
     address: str = ""
     notes: str = ""
 
+class GCContact(BaseModel):
+    name: str
+    phone: str = ""
+    email: str = ""
+    notes: str = ""
+
+class GeneralContractor(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    contacts: List[GCContact] = []
+    address: str = ""
+    notes: str = ""
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class GeneralContractorCreate(BaseModel):
+    name: str
+    contacts: List[GCContact] = []
+    address: str = ""
+    notes: str = ""
+
 class SubPart(BaseModel):
     name: str  # side, back, bottom, front, etc.
     quantity: int
