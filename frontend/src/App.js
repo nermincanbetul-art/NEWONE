@@ -3926,20 +3926,94 @@ const AyarlarPage = () => {
 const ProjectDetailPage = () => {
   const { id } = useParams();
   const [project, setProject] = useState(null);
+  const [gcs, setGCs] = useState([]);
   const [materials, setMaterials] = useState([]);
   const [hardware, setHardware] = useState([]);
   const [coverings, setCoverings] = useState([]);
   const [finishes, setFinishes] = useState([]);
   const [editingWorkItem, setEditingWorkItem] = useState(null);
   const [editingComponent, setEditingComponent] = useState(null);
+  const [gcDialogOpen, setGCDialogOpen] = useState(false);
+  const [newGCData, setNewGCData] = useState({ name: '', phone: '', email: '' });
+  const [selectedGCs, setSelectedGCs] = useState([]);
 
   useEffect(() => {
     loadProject();
+    loadGCs();
     loadMaterials();
     loadHardware();
     loadCoverings();
     loadFinishes();
   }, [id]);
+
+  useEffect(() => {
+    // Sync selectedGCs with project.bidders
+    if (project?.bidders) {
+      const gcNames = project.bidders.split(',').map(s => s.trim()).filter(Boolean);
+      setSelectedGCs(gcNames);
+    } else {
+      setSelectedGCs([]);
+    }
+  }, [project?.bidders]);
+
+  const loadGCs = async () => {
+    try {
+      const response = await axios.get(`${API}/general-contractors`);
+      setGCs(response.data);
+    } catch (error) {
+      console.error('GC listesi yüklenemedi');
+    }
+  };
+
+  const handleQuickAddGC = async (e) => {
+    e.preventDefault();
+    if (!newGCData.name) {
+      toast.error('GC adı gerekli');
+      return;
+    }
+
+    try {
+      const gcData = {
+        name: newGCData.name,
+        contacts: newGCData.phone || newGCData.email ? [{
+          name: '',
+          phone: newGCData.phone || '',
+          email: newGCData.email || '',
+          notes: ''
+        }] : [],
+        address: '',
+        notes: ''
+      };
+
+      const response = await axios.post(`${API}/general-contractors`, gcData);
+      toast.success('GC eklendi');
+      setGCDialogOpen(false);
+      setNewGCData({ name: '', phone: '', email: '' });
+      loadGCs();
+      
+      // Otomatik olarak yeni eklenen GC'yi seç
+      const newSelectedGCs = [...selectedGCs, response.data.name];
+      setSelectedGCs(newSelectedGCs);
+      const updated = { ...project, bidders: newSelectedGCs.join(', ') };
+      setProject(updated);
+      saveProject(updated);
+    } catch (error) {
+      toast.error('GC eklenemedi');
+    }
+  };
+
+  const toggleGCSelection = (gcName) => {
+    let newSelectedGCs;
+    if (selectedGCs.includes(gcName)) {
+      newSelectedGCs = selectedGCs.filter(name => name !== gcName);
+    } else {
+      newSelectedGCs = [...selectedGCs, gcName];
+    }
+    setSelectedGCs(newSelectedGCs);
+    const updated = { ...project, bidders: newSelectedGCs.join(', ') };
+    setProject(updated);
+    saveProject(updated);
+  };
 
   const loadProject = async () => {
     try {
