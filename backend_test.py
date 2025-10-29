@@ -2854,7 +2854,7 @@ class ComponentTemplateAPITester:
     
     def run_all_tests(self):
         """Run all tests in sequence"""
-        print(f"🚀 Starting Component Template API Tests")
+        print(f"🚀 Starting Backend API Tests (Templates, Suppliers, General Contractors)")
         print(f"Backend URL: {self.base_url}")
         print("=" * 80)
         
