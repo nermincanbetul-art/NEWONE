@@ -883,6 +883,49 @@ async def delete_supplier(supplier_id: str):
         raise HTTPException(status_code=404, detail="Supplier not found")
     return {"message": "Supplier deleted"}
 
+# General Contractors endpoints
+@api_router.post("/general-contractors", response_model=GeneralContractor)
+async def create_general_contractor(gc: GeneralContractorCreate):
+    gc_obj = GeneralContractor(**gc.model_dump())
+    doc = gc_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.general_contractors.insert_one(doc)
+    return gc_obj
+
+@api_router.get("/general-contractors", response_model=List[GeneralContractor])
+async def get_general_contractors():
+    gcs = await db.general_contractors.find({}, {"_id": 0}).to_list(1000)
+    for gc in gcs:
+        if isinstance(gc['created_at'], str):
+            gc['created_at'] = datetime.fromisoformat(gc['created_at'])
+    # Sort alphabetically by name
+    gcs.sort(key=lambda x: x['name'].lower())
+    return gcs
+
+@api_router.get("/general-contractors/{gc_id}", response_model=GeneralContractor)
+async def get_general_contractor(gc_id: str):
+    gc = await db.general_contractors.find_one({"id": gc_id}, {"_id": 0})
+    if not gc:
+        raise HTTPException(status_code=404, detail="General Contractor not found")
+    if isinstance(gc['created_at'], str):
+        gc['created_at'] = datetime.fromisoformat(gc['created_at'])
+    return gc
+
+@api_router.put("/general-contractors/{gc_id}", response_model=GeneralContractor)
+async def update_general_contractor(gc_id: str, gc: GeneralContractorCreate):
+    gc_obj = GeneralContractor(id=gc_id, **gc.model_dump())
+    doc = gc_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    result = await db.general_contractors.replace_one({"id": gc_id}, doc, upsert=True)
+    return gc_obj
+
+@api_router.delete("/general-contractors/{gc_id}")
+async def delete_general_contractor(gc_id: str):
+    result = await db.general_contractors.delete_one({"id": gc_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="General Contractor not found")
+    return {"message": "General Contractor deleted"}
+
 # Bid Report endpoints
 @api_router.post("/bid-reports", response_model=BidReport)
 async def create_bid_report(report: BidReportCreate):
