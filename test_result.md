@@ -247,6 +247,30 @@ backend:
           comment: "✅ COMPREHENSIVE TESTING PASSED: DELETE endpoint works perfectly. Successfully deletes existing templates and properly returns 404 for non-existent templates. Verified deletion by attempting to retrieve deleted templates."
 
 frontend:
+  - task: "GC List Page"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Created GCListPage component with full CRUD interface. Features: GC cards showing name, contacts, address, notes; add/edit dialog with dynamic contact form (multiple contacts can be added); Excel import/export with template download; alphabetic sorting. Added to menu (at the end before Settings) and routes (/gc-listesi). Screenshot verified - page renders correctly."
+
+  - task: "GC Excel Import/Export Frontend"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Implemented Excel export (exportToExcel), template download (downloadTemplate), and Excel import (handleImport) functions in GCListPage. Uses xlsx library for client-side processing. Contacts are joined/split with semicolons for multi-contact support. Import calls backend /api/general-contractors/import-excel endpoint."
+
   - task: "Suppliers Page (Tedarikçiler)"
     implemented: true
     working: "NA"
