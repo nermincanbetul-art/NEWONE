@@ -4504,19 +4504,86 @@ const ProjectDetailPage = () => {
             </div>
             <div>
               <Label>Teklif Verenler (Bidders)</Label>
-              <Input
-                value={project.bidders || ''}
-                onChange={(e) => {
-                  const updated = { ...project, bidders: e.target.value };
-                  setProject(updated);
-                  saveProject(updated);
-                }}
-                placeholder="Firma adları"
-              />
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  {gcs.map((gc) => (
+                    <Button
+                      key={gc.id}
+                      type="button"
+                      size="sm"
+                      variant={selectedGCs.includes(gc.name) ? 'default' : 'outline'}
+                      onClick={() => toggleGCSelection(gc.name)}
+                      className={selectedGCs.includes(gc.name) ? 'bg-indigo-600 hover:bg-indigo-700' : ''}
+                    >
+                      {gc.name}
+                    </Button>
+                  ))}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setGCDialogOpen(true)}
+                    className="border-green-600 text-green-700 hover:bg-green-50"
+                  >
+                    <Plus size={14} className="mr-1" />
+                    Yeni GC Ekle
+                  </Button>
+                </div>
+                {selectedGCs.length > 0 && (
+                  <div className="text-sm text-neutral-600 bg-amber-50 p-2 rounded border border-amber-200">
+                    <strong>Seçildi:</strong> {selectedGCs.join(', ')}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Quick Add GC Dialog */}
+      <Dialog open={gcDialogOpen} onOpenChange={setGCDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Hızlı GC Ekle</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleQuickAddGC} className="space-y-4">
+            <div>
+              <Label>GC Adı *</Label>
+              <Input
+                value={newGCData.name}
+                onChange={(e) => setNewGCData({...newGCData, name: e.target.value})}
+                placeholder="Firma adı"
+                required
+              />
+            </div>
+            <div>
+              <Label>Telefon</Label>
+              <Input
+                value={newGCData.phone}
+                onChange={(e) => setNewGCData({...newGCData, phone: e.target.value})}
+                placeholder="İsteğe bağlı"
+              />
+            </div>
+            <div>
+              <Label>Email</Label>
+              <Input
+                type="email"
+                value={newGCData.email}
+                onChange={(e) => setNewGCData({...newGCData, email: e.target.value})}
+                placeholder="İsteğe bağlı"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => { setGCDialogOpen(false); setNewGCData({ name: '', phone: '', email: '' }); }}>
+                İptal
+              </Button>
+              <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">
+                Ekle
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Hourly Rates Card */}
       <Card className="bg-blue-50 border-blue-200">
