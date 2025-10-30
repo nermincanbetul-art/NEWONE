@@ -3937,6 +3937,7 @@ const ProjectDetailPage = () => {
   const [editingWorkItem, setEditingWorkItem] = useState(null);
   const [editingComponent, setEditingComponent] = useState(null);
   const [gcDialogOpen, setGCDialogOpen] = useState(false);
+  const [gcDropdownOpen, setGCDropdownOpen] = useState(false);
   const [newGCData, setNewGCData] = useState({ name: '', phone: '', email: '' });
   const [selectedGCs, setSelectedGCs] = useState([]);
 
