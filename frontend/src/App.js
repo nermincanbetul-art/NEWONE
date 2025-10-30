@@ -4009,10 +4009,20 @@ const ProjectDetailPage = () => {
   const toggleGCSelection = (gcName) => {
     let newSelectedGCs;
     if (selectedGCs.includes(gcName)) {
+      // GC zaten seçili - kaldır
       newSelectedGCs = selectedGCs.filter(name => name !== gcName);
     } else {
+      // GC seçili değil - ekle
       newSelectedGCs = [...selectedGCs, gcName];
     }
+    setSelectedGCs(newSelectedGCs);
+    const updated = { ...project, bidders: newSelectedGCs.join(', ') };
+    setProject(updated);
+    saveProject(updated);
+  };
+
+  const removeGC = (gcName) => {
+    const newSelectedGCs = selectedGCs.filter(name => name !== gcName);
     setSelectedGCs(newSelectedGCs);
     const updated = { ...project, bidders: newSelectedGCs.join(', ') };
     setProject(updated);
