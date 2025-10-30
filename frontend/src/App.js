@@ -4519,35 +4519,76 @@ const ProjectDetailPage = () => {
             <div>
               <Label>Teklif Verenler (Bidders)</Label>
               <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  {gcs.map((gc) => (
-                    <Button
-                      key={gc.id}
-                      type="button"
-                      size="sm"
-                      variant={selectedGCs.includes(gc.name) ? 'default' : 'outline'}
-                      onClick={() => toggleGCSelection(gc.name)}
-                      className={selectedGCs.includes(gc.name) ? 'bg-indigo-600 hover:bg-indigo-700' : ''}
-                    >
-                      {gc.name}
-                    </Button>
-                  ))}
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setGCDialogOpen(true)}
-                    className="border-green-600 text-green-700 hover:bg-green-50"
-                  >
-                    <Plus size={14} className="mr-1" />
-                    Yeni GC Ekle
-                  </Button>
-                </div>
+                {/* Seçilen GC'leri göster (Badges) */}
                 {selectedGCs.length > 0 && (
-                  <div className="text-sm text-neutral-600 bg-amber-50 p-2 rounded border border-amber-200">
-                    <strong>Seçildi:</strong> {selectedGCs.join(', ')}
+                  <div className="flex flex-wrap gap-2 p-3 bg-amber-50 border border-amber-200 rounded">
+                    {selectedGCs.map((gcName, idx) => (
+                      <Badge key={idx} variant="secondary" className="pl-3 pr-1 py-1 text-sm bg-indigo-100 hover:bg-indigo-200">
+                        {gcName}
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="ml-1 h-4 w-4 p-0 hover:bg-indigo-300"
+                          onClick={() => removeGC(gcName)}
+                        >
+                          <X size={12} />
+                        </Button>
+                      </Badge>
+                    ))}
                   </div>
                 )}
+
+                {/* GC Seçim Dropdown */}
+                <Popover open={gcDropdownOpen} onOpenChange={setGCDropdownOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      className="w-full justify-between"
+                    >
+                      <span className="text-neutral-500">GC Seç...</span>
+                      <ChevronDown size={16} className="ml-2" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder="GC ara..." />
+                      <CommandList>
+                        <CommandEmpty>GC bulunamadı</CommandEmpty>
+                        <CommandGroup>
+                          {/* Mevcut GC'ler */}
+                          {gcs
+                            .filter(gc => !selectedGCs.includes(gc.name)) // Zaten seçili olanları gösterme
+                            .map((gc) => (
+                              <CommandItem
+                                key={gc.id}
+                                value={gc.name}
+                                onSelect={() => {
+                                  toggleGCSelection(gc.name);
+                                  setGCDropdownOpen(false);
+                                }}
+                              >
+                                {gc.name}
+                              </CommandItem>
+                            ))}
+                          
+                          {/* Yeni GC Ekle Seçeneği */}
+                          <CommandItem
+                            className="border-t mt-2 pt-2 text-green-700 font-semibold"
+                            onSelect={() => {
+                              setGCDropdownOpen(false);
+                              setGCDialogOpen(true);
+                            }}
+                          >
+                            <Plus size={16} className="mr-2" />
+                            Yeni GC Ekle
+                          </CommandItem>
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
           </div>
